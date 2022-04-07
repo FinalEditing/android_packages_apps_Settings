@@ -106,6 +106,7 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
     override fun getPreferenceHierarchy(context: Context, coroutineScope: CoroutineScope) =
         preferenceHierarchy(context) {
             +DarkModeTopIntroPreference()
+            +DarkModeIllustrationPreference()
             +DarkModeMainSwitchPreference(darkModeStorage, isUiOnly)
             +TwilightLocationPreference()
             +PreferenceCategory(
