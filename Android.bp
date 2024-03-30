@@ -146,6 +146,9 @@ android_library {
         // Lineage dependencies
         "org.lineageos.platform.internal",
         "LineagePreferenceLib",
+
+        // Rising dependencies
+        "blurview",
     ],
 
     plugins: [
@@ -270,4 +273,9 @@ filegroup {
     name: "Settings-stable-keys-src",
     srcs: ["src/com/android/settings/contract/StableKeyContract.kt"],
     visibility: ["//visibility:public"],
+}
+
+android_library_import {
+    name: "blurview",
+    aars: ["libs/BlurView-3.2.0.aar"],
 }
