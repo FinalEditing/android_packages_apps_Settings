@@ -62,6 +62,8 @@ import com.android.settings.system.SystemDashboardFragment;
 import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settingslib.drawer.CategoryKey;
 
+import com.rising.settings.PersonalizationsFragment;
+
 import java.util.Map;
 
 /**
@@ -160,6 +162,8 @@ public class DashboardFragmentRegistry {
                 CategoryKey.CATEGORY_SC_APP_SECURITY);
         PARENT_TO_CATEGORY_KEY_MAP.put(DeviceUnlockSubpageFragment.class.getName(),
                 CategoryKey.CATEGORY_SC_DEVICE_UNLOCK);
+        PARENT_TO_CATEGORY_KEY_MAP.put(PersonalizationsFragment.class.getName(),
+                PersonalizationsFragment.CATEGORY_KEY);
         PARENT_TO_CATEGORY_KEY_MAP.put(AccountSecuritySubpageFragment.class.getName(),
                 CategoryKey.CATEGORY_SC_ACCOUNT_SECURITY);
         PARENT_TO_CATEGORY_KEY_MAP.put(DeviceFindersSubpageFragment.class.getName(),

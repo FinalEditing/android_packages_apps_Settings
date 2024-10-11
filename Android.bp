@@ -35,6 +35,9 @@ java_library {
     libs: [
         "app-compat-annotations",
     ],
+    optimize: {
+        proguard_flags_files: ["proguard-core.flags"],
+    },
 }
 
 android_library {
@@ -50,17 +53,21 @@ android_library {
         "src/**/*.kt",
         "VendorSupport/src/**/*.java",
         "VendorSupport/src/**/*.kt",
+        "Personalizations/src/**/*.java",
+        "Personalizations/src/**/*.kt",
     ],
     exclude_srcs: [
     ],
     javac_shard_size: 50,
     use_resource_processor: true,
+    
+    aaptflags: ["--extra-packages com.rising.settings"],
 
     resource_dirs: [
         "res",
         "res-export", // for external usage
         "res-product",
-        "VendorSupport/res",
+        "Personalizations/res",
     ],
     optional_uses_libs: ["com.android.extensions.appfunctions"],
 
@@ -161,6 +168,7 @@ android_library {
         "framework-virtualization.stubs.system",
         "telephony-common",
     ],
+
     flags_packages: [
         "accessibility_flags",
         "aconfig_settings_flags",
@@ -184,6 +192,10 @@ android_library {
     lint: {
         baseline_filename: "lint-baseline.xml",
     },
+
+    additional_manifests: [
+        "RisingManifest.xml"
+    ],
 }
 
 platform_compat_config {
