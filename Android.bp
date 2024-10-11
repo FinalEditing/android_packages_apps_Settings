@@ -48,17 +48,22 @@ android_library {
     srcs: [
         "src/**/*.java",
         "src/**/*.kt",
+        "VendorSupport/src/**/*.java",
+        "VendorSupport/src/**/*.kt",
     ],
     exclude_srcs: [
     ],
     javac_shard_size: 50,
     use_resource_processor: true,
+
     resource_dirs: [
         "res",
         "res-export", // for external usage
         "res-product",
+        "VendorSupport/res",
     ],
     optional_uses_libs: ["com.android.extensions.appfunctions"],
+
     static_libs: [
         // External dependencies
         "androidx.compose.runtime_runtime-livedata",
