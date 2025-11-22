@@ -37,11 +37,7 @@ public class DoubleTapScreenToSleepPreferenceController extends GesturePreferenc
 
     @Override
     public int getAvailabilityStatus() {
-        if (!mContext.getResources().getBoolean(
-                com.android.internal.R.bool.config_supportDoubleTapSleep)
-                || !com.android.systemui.Flags.doubleTapToSleep()) {
-            return UNSUPPORTED_ON_DEVICE;
-        }
+        // Rising handles double tap to sleep in SystemUI on every device
         return AVAILABLE;
     }
 
