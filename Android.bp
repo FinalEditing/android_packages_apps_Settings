@@ -152,6 +152,9 @@ android_library {
 
         // Rising dependencies
         "blurview",
+
+        // Axion dependencies
+        "ax_compose",
     ],
 
     plugins: [
