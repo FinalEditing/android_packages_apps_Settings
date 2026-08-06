@@ -519,6 +519,10 @@ public class Settings extends SettingsActivity {
         /* empty */
     }
 
+    public static class AppLockSettingsActivity extends SettingsActivity {
+        /* empty */
+    }
+
     public static class UsageAccessSettingsActivity extends SettingsActivity {
         /* empty */
     }
