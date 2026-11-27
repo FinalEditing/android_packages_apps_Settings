@@ -18,24 +18,22 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.icu.text.MeasureFormat;
-import android.icu.util.Measure;
-import android.icu.util.MeasureUnit;
-import android.os.BatteryManager;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 import java.util.Locale;
 
 /**
- * A controller that manages the information about battery temperature.
+ * Displays live battery temperature in Celsius with thermal state classification.
  */
-public class BatteryTemperaturePreferenceController extends BasePreferenceController {
+public class BatteryTemperaturePreferenceController extends BaseBatteryTelemetryController {
 
     private static final float COLD_THRESHOLD_CELSIUS = 10f;
+    private static final float WARM_THRESHOLD_CELSIUS = 40f;
     private static final float HOT_THRESHOLD_CELSIUS = 45f;
 
     public BatteryTemperaturePreferenceController(Context context, String preferenceKey) {
@@ -43,34 +41,29 @@ public class BatteryTemperaturePreferenceController extends BasePreferenceContro
     }
 
     @Override
-    public int getAvailabilityStatus() {
-        return AVAILABLE;
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        if (snapshot.temperatureTenthsC == BatteryHardwareReader.INVALID_INT) {
+            return null;
+        }
+        final float tempC = snapshot.temperatureTenthsC / 10f;
+        final String formattedTemp = String.format(Locale.getDefault(), "%.1f °C", tempC);
+        final int statusRes;
+        if (tempC < COLD_THRESHOLD_CELSIUS) {
+            statusRes = R.string.battery_temperature_cold;
+        } else if (tempC > HOT_THRESHOLD_CELSIUS) {
+            statusRes = R.string.battery_temperature_hot;
+        } else if (tempC >= WARM_THRESHOLD_CELSIUS) {
+            statusRes = R.string.battery_temperature_warm;
+        } else {
+            statusRes = R.string.battery_temperature_normal;
+        }
+        return mContext.getString(R.string.battery_temperature_summary,
+                mContext.getString(statusRes), formattedTemp);
     }
 
     @Override
-    public CharSequence getSummary() {
-        final Intent batteryIntent = BatteryUtils.getBatteryIntent(mContext);
-        final int temperatureTenths =
-                batteryIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1);
-
-        if (temperatureTenths > 0) {
-            float temperature = temperatureTenths / 10f;
-
-            final String value = MeasureFormat.getInstance(
-                            Locale.getDefault(), MeasureFormat.FormatWidth.SHORT)
-                    .format(new Measure(temperature, MeasureUnit.CELSIUS));
-            final int statusRes;
-            if (temperature < COLD_THRESHOLD_CELSIUS) {
-                statusRes = R.string.battery_temperature_cold;
-            } else if (temperature > HOT_THRESHOLD_CELSIUS) {
-                statusRes = R.string.battery_temperature_hot;
-            } else {
-                statusRes = R.string.battery_temperature_normal;
-            }
-            return mContext.getString(R.string.battery_temperature_summary,
-                    mContext.getString(statusRes), value);
-        }
-
+    protected CharSequence getUnavailableText() {
         return mContext.getText(R.string.battery_temperature_not_available);
     }
 }

@@ -55,4 +55,94 @@
     <string name="touchscreen_hovering_summary">يسمح لك بالمرور فوق الشاشة مثل الماوس في مستعرضات الويب، أو سطح المكتب عن بُعد، إلخ</string>
     <string name="wake_when_plugged_or_unplugged_title">الإيقاظ عند التوصيل</string>
     <string name="wake_when_plugged_or_unplugged_summary">تشغيل الشاشة عند الاتصال أو قطع الاتصال بمصدر الطاقة</string>
+
+    <!-- Battery Info: Core & live hardware telemetry (Arabic) -->
+    <string name="battery_technology">تقنية البطارية</string>
+    <string name="battery_health">صحة البطارية</string>
+    <string name="battery_health_good">جيدة</string>
+    <string name="battery_health_warm">دافئة</string>
+    <string name="battery_health_cool">باردة قليلاً</string>
+    <string name="battery_health_overheat">سخونة زائدة</string>
+    <string name="battery_health_dead">تالفة</string>
+    <string name="battery_health_over_voltage">جهد زائد</string>
+    <string name="battery_health_unspecified_failure">عطل غير محدد</string>
+    <string name="battery_health_cold">باردة</string>
+    <string name="battery_health_unknown">غير معروف</string>
+    <string name="battery_health_normal">طبيعية</string>
+    <string name="battery_health_needs_replacement">تحتاج إلى استبدال</string>
+    <string name="battery_health_with_soh_summary">%1$s (%2$d%%)</string>
+
+    <string name="battery_temperature">حرارة البطارية</string>
+    <string name="battery_temperature_cold">باردة</string>
+    <string name="battery_temperature_warm">دافئة</string>
+    <string name="battery_temperature_hot">ساخنة</string>
+    <string name="battery_temperature_normal">حرارة طبيعية</string>
+    <string name="battery_temperature_summary">%1$s (%2$s)</string>
+
+    <string name="battery_voltage">الجهد الكهربائي</string>
+    <string name="battery_voltage_over">جهد مرتفع</string>
+    <string name="battery_voltage_under">جهد منخفض</string>
+    <string name="battery_voltage_normal">جهد طبيعي</string>
+    <string name="battery_voltage_summary">%1$s (%2$s)</string>
+
+    <string name="battery_design_capacity">السعة التصميمية</string>
+    <string name="battery_design_capacity_summary">%1$d مللي أمبير/ساعة</string>
+    <string name="battery_maximum_capacity">السعة القصوى الفعلية</string>
+    <string name="battery_maximum_capacity_summary">%1$d مللي أمبير/ساعة (%2$d%%)</string>
+
+    <string name="battery_info_category_live">الطاقة والحالة الحية</string>
+    <string name="battery_info_category_charging">الشاحن وطاقة الدخل</string>
+    <string name="battery_info_category_health">صحة البطارية والسعة</string>
+    <string name="battery_info_category_hardware">مواصفات العتاد</string>
+
+    <string name="battery_info_status_title">الحالة</string>
+    <string name="battery_info_status_bypass">تجاوز الشحن (Bypass)</string>
+    <string name="battery_info_status_charging_live">جاري الشحن</string>
+    <string name="battery_info_status_discharging_live">قيد التفريغ</string>
+    <string name="battery_info_status_full_live">ممتلئة</string>
+    <string name="battery_info_status_not_charging_live">لا يشحن</string>
+
+    <string name="battery_info_level_title">مستوى الشحن والعداد الحي</string>
+    <string name="battery_info_level_with_charge_summary">%1$d%% (%2$,d مللي أمبير/ساعة)</string>
+    <string name="battery_info_level_only_summary">%1$d%%</string>
+
+    <string name="battery_info_current_now_title">التيار اللحظي</string>
+    <string name="battery_info_current_avg_title">متوسط التيار</string>
+    <string name="battery_info_power_now_title">القدرة الحية</string>
+    <string name="battery_info_flow_summary">%1$s (%2$s)</string>
+    <string name="battery_info_flow_charging">شحن</string>
+    <string name="battery_info_flow_discharging">تفريغ</string>
+    <string name="battery_info_flow_bypass">تجاوز الشحن</string>
+
+    <string name="battery_info_power_source_title">مصدر الطاقة والبروتوكول</string>
+    <string name="battery_info_power_source_disconnected">غير متصل (على البطارية)</string>
+    <string name="battery_info_power_source_connected">متصل</string>
+
+    <string name="battery_info_charge_type_title">مرحلة الشحن</string>
+    <string name="battery_info_charge_type_bypass">تجاوز الشحن (طاقة مباشرة)</string>
+    <string name="battery_info_charge_type_fast">سريع</string>
+    <string name="battery_info_charge_type_taper">تباطؤ تدريجي (Taper)</string>
+    <string name="battery_info_charge_type_trickle">بطيء (Trickle)</string>
+    <string name="battery_info_charge_type_none">لا يوجد</string>
+
+    <string name="battery_info_bypass_status_title">تجاوز الشحن (Bypass)</string>
+    <string name="battery_info_bypass_unsupported">غير مدعوم من الكيرنل</string>
+    <string name="battery_info_bypass_active">نشط (التغذية مباشرة من الشاحن)</string>
+    <string name="battery_info_bypass_inactive">مدعوم (غير نشط)</string>
+
+    <string name="battery_info_usb_voltage_title">جهد الشاحن (VBUS)</string>
+    <string name="battery_info_usb_current_title">تيار الشاحن (USBIN)</string>
+    <string name="battery_info_usb_current_with_max_summary">%1$,d مللي أمبير (الحد %2$,d مللي أمبير)</string>
+    <string name="battery_info_usb_current_max_only_summary">الحد %1$,d مللي أمبير</string>
+    <string name="battery_info_usb_power_title">قدرة الشاحن</string>
+    <string name="battery_info_charge_current_limit_title">حد تيار الشحن (FCC)</string>
+    <string name="battery_info_charge_limit_effective_max_summary">%1$,d / %2$,d مللي أمبير</string>
+    <string name="battery_info_charger_temp_title">حرارة شريحة الشحن</string>
+
+    <string name="battery_info_resistance_title">المقاومة الداخلية (ESR)</string>
+    <string name="battery_info_voltage_ocv_title">جهد الدائرة المفتوحة (OCV)</string>
+    <string name="battery_info_model_title">موديل وملف البطارية</string>
+    <string name="battery_info_voltage_range_title">نطاق الجهد التشغيلي</string>
+    <string name="battery_info_live_footer">تتحدث قراءات العتاد الحية كل ثانية مباشرة من تعريفات البطارية ومقياس الوقود. يعكس عدد الدورات إجمالي دورات الشحن الكاملة.</string>
+
 </resources>
