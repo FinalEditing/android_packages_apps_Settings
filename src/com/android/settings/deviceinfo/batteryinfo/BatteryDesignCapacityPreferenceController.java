@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Paranoid Android
+ * Copyright (C) 2023 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,20 +17,20 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.os.BatteryManager;
 import android.os.SystemProperties;
 
-import com.android.internal.os.PowerProfile;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 /**
- * A controller that manages the information about battery design capacity.
+ * Displays real hardware battery design capacity from fuel gauge / power_supply (or
+ * ro.rising.battery_capacity if explicitly supplied by the maintainer) without fabricating
+ * values from static PowerProfile XML.
  */
-public class BatteryDesignCapacityPreferenceController extends BasePreferenceController {
+public class BatteryDesignCapacityPreferenceController extends BaseBatteryTelemetryController {
 
     public BatteryDesignCapacityPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
@@ -38,32 +38,30 @@ public class BatteryDesignCapacityPreferenceController extends BasePreferenceCon
 
     @Override
     public int getAvailabilityStatus() {
-        boolean isFeatureEnabled = mContext.getResources().getBoolean(R.bool.config_show_battery_design_capacity);
-        return isFeatureEnabled ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
+        return AVAILABLE;
     }
 
     @Override
-    public CharSequence getSummary() {
-        int designCapacity = getDesignCapacityMah(mContext);
-        if (designCapacity > 0) {
-            return mContext.getString(R.string.battery_design_capacity_summary, designCapacity);
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        int overrideMah = getMaintainerDesignCapacityMah();
+        if (overrideMah > 0) {
+            return mContext.getString(R.string.battery_design_capacity_summary, overrideMah);
         }
+        if (snapshot.designCapacityUah > 0) {
+            int designMah = (int) Math.round(snapshot.designCapacityUah / 1_000.0);
+            return mContext.getString(R.string.battery_design_capacity_summary, designMah);
+        }
+        return null;
+    }
 
+    @Override
+    protected CharSequence getUnavailableText() {
         return mContext.getString(R.string.battery_design_capacity_not_available);
     }
-    static int getDesignCapacityMah(Context context) {
-        // A maintainer-supplied value takes precedence over device-reported values.
+
+    static int getMaintainerDesignCapacityMah() {
         int capacityMah = SystemProperties.getInt("ro.rising.battery_capacity", 0);
-        if (capacityMah > 0 && capacityMah <= 1_000_000) {
-            return capacityMah;
-        }
-
-        Intent batteryIntent = BatteryUtils.getBatteryIntent(context);
-        int capacityUah = batteryIntent.getIntExtra(BatteryManager.EXTRA_DESIGN_CAPACITY, -1);
-        if (capacityUah >= 1_000) {
-            return capacityUah / 1_000;
-        }
-
-        return (int) new PowerProfile(context).getBatteryCapacity();
+        return (capacityMah > 0 && capacityMah <= 1_000_000) ? capacityMah : 0;
     }
 }

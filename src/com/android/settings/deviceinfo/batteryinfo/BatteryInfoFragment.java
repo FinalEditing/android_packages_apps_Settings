@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2023 The Android Open Source Project
+ * Copyright (C) 2026 RisingOS (revived) Android Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,25 +18,69 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.app.settings.SettingsEnums;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.annotation.NonNull;
 
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
+import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.FooterPreference;
 
-/** A fragment that shows battery hardware information. */
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * A fragment that displays live real-hardware battery and charging telemetry,
+ * refreshing every second while visible.
+ */
 // LINT.IfChange
 @SearchIndexable
 public class BatteryInfoFragment extends DashboardFragment {
 
     public static final String TAG = "BatteryInfo";
     private static final String KEY_BATTERY_INFO_FOOTER = "battery_info_footer";
+    private static final long REFRESH_INTERVAL_MS = 1000L;
 
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicBoolean mReadInFlight = new AtomicBoolean(false);
+
+    private ExecutorService mTelemetryExecutor;
     private FooterPreference mFooterPreference;
+    private boolean mIsPolling;
+    private boolean mReceiverRegistered;
+
+    private final Runnable mRefreshTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (!mIsPolling) {
+                return;
+            }
+            requestTelemetryRefresh();
+            mMainHandler.postDelayed(this, REFRESH_INTERVAL_MS);
+        }
+    };
+
+    private final BroadcastReceiver mBatteryChangeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (mIsPolling) {
+                requestTelemetryRefresh();
+            }
+        }
+    };
 
     @Override
     public int getMetricsCategory() {
@@ -51,13 +96,108 @@ public class BatteryInfoFragment extends DashboardFragment {
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         mFooterPreference = findPreference(KEY_BATTERY_INFO_FOOTER);
+        mTelemetryExecutor = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "BatteryInfoTelemetry");
+            t.setDaemon(true);
+            return t;
+        });
     }
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mFooterPreference.setVisible(
-                getContext().getResources().getBoolean(R.bool.config_show_battery_cycle_count));
+        if (mFooterPreference != null) {
+            mFooterPreference.setVisible(true);
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        startLiveTelemetry();
+    }
+
+    @Override
+    public void onStop() {
+        stopLiveTelemetry();
+        super.onStop();
+    }
+
+    @Override
+    public void onDestroy() {
+        stopLiveTelemetry();
+        if (mTelemetryExecutor != null) {
+            mTelemetryExecutor.shutdownNow();
+            mTelemetryExecutor = null;
+        }
+        super.onDestroy();
+    }
+
+    private void startLiveTelemetry() {
+        final Context context = getContext();
+        if (context == null || mIsPolling) {
+            return;
+        }
+        mIsPolling = true;
+        if (!mReceiverRegistered) {
+            final IntentFilter filter = new IntentFilter();
+            filter.addAction(Intent.ACTION_BATTERY_CHANGED);
+            filter.addAction(Intent.ACTION_POWER_CONNECTED);
+            filter.addAction(Intent.ACTION_POWER_DISCONNECTED);
+            context.registerReceiver(mBatteryChangeReceiver, filter, Context.RECEIVER_EXPORTED);
+            mReceiverRegistered = true;
+        }
+        mMainHandler.removeCallbacks(mRefreshTicker);
+        mMainHandler.post(mRefreshTicker);
+    }
+
+    private void stopLiveTelemetry() {
+        mIsPolling = false;
+        mMainHandler.removeCallbacks(mRefreshTicker);
+        final Context context = getContext();
+        if (mReceiverRegistered && context != null) {
+            try {
+                context.unregisterReceiver(mBatteryChangeReceiver);
+            } catch (IllegalArgumentException ignored) {
+                // Already unregistered
+            }
+            mReceiverRegistered = false;
+        }
+    }
+
+    private void requestTelemetryRefresh() {
+        final Context context = getContext();
+        final ExecutorService executor = mTelemetryExecutor;
+        if (context == null || executor == null || executor.isShutdown()) {
+            return;
+        }
+        if (!mReadInFlight.compareAndSet(false, true)) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
+        executor.execute(() -> {
+            try {
+                final BatteryTelemetrySnapshot snapshot =
+                        BatteryHardwareReader.getInstance(appContext).readSnapshot(appContext);
+                mMainHandler.post(() -> dispatchSnapshot(snapshot));
+            } finally {
+                mReadInFlight.set(false);
+            }
+        });
+    }
+
+    private void dispatchSnapshot(@NonNull BatteryTelemetrySnapshot snapshot) {
+        if (!isAdded() || !mIsPolling) {
+            return;
+        }
+        for (List<AbstractPreferenceController> controllerList : getPreferenceControllers()) {
+            for (AbstractPreferenceController controller : controllerList) {
+                if (controller instanceof BaseBatteryTelemetryController) {
+                    ((BaseBatteryTelemetryController) controller).onTelemetryUpdated(snapshot);
+                }
+            }
+        }
     }
 
     @Override
