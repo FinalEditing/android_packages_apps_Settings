@@ -65,6 +65,7 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
     public static class ConfirmRemoveDialog extends InstrumentedDialogFragment
             implements OnBackInvokedCallback {
         private static final String KEY_IS_CONVENIENCE = "is_convenience";
+        private static final String KEY_FACE_NAME = "face_name";
         private DialogInterface.OnClickListener mOnClickListener;
         @Nullable
         private AlertDialog mDialog = null;
@@ -73,9 +74,18 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
 
         /** Returns the new instance of the class */
         public static ConfirmRemoveDialog newInstance(boolean isConvenience) {
+            return newInstance(isConvenience, null);
+        }
+
+        /** Returns the new instance of the class for a specific face name */
+        public static ConfirmRemoveDialog newInstance(
+                boolean isConvenience, @Nullable CharSequence faceName) {
             final ConfirmRemoveDialog dialog = new ConfirmRemoveDialog();
             final Bundle args = new Bundle();
             args.putBoolean(KEY_IS_CONVENIENCE, isConvenience);
+            if (faceName != null) {
+                args.putCharSequence(KEY_FACE_NAME, faceName);
+            }
             dialog.setArguments(args);
             return dialog;
         }
@@ -88,6 +98,7 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
         @Override
         public Dialog onCreateDialog(Bundle savedInstanceState) {
             boolean isConvenience = getArguments().getBoolean(KEY_IS_CONVENIENCE);
+            CharSequence faceName = getArguments().getCharSequence(KEY_FACE_NAME);
 
             AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
 
@@ -105,8 +116,14 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
                         : R.string.security_settings_face_settings_remove_dialog_details;
             }
 
-            builder.setTitle(R.string.security_settings_face_settings_remove_dialog_title)
-                    .setMessage(dialogMessageRes)
+            if (faceName != null && faceName.length() > 0) {
+                builder.setTitle(getString(
+                        R.string.security_settings_face_settings_remove_dialog_title_named,
+                        faceName));
+            } else {
+                builder.setTitle(R.string.security_settings_face_settings_remove_dialog_title);
+            }
+            builder.setMessage(dialogMessageRes)
                     .setPositiveButton(R.string.delete, mOnClickListener)
                     .setNegativeButton(R.string.cancel, mOnClickListener);
             mDialog = builder.create();
@@ -136,7 +153,7 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
             }
             unregisterOnBackInvokedCallback();
 
-            if (mFaceUnlockPreference != null) {
+            if (mFaceUnlockPreference instanceof LayoutPreference) {
                 final Button removeButton = ((LayoutPreference) mFaceUnlockPreference)
                         .findViewById(R.id.security_settings_face_settings_remove_button);
                 if (removeButton != null) {
@@ -155,6 +172,8 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
     private Listener mListener;
     private SettingsActivity mActivity;
     private int mUserId;
+    @Nullable
+    private Face mTargetFace;
     @VisibleForTesting
     boolean mRemoving;
 
@@ -168,21 +187,18 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
             Log.e(TAG, "Unable to remove face: " + face.getBiometricId()
                     + " error: " + errMsgId + " " + errString);
             Toast.makeText(mContext, errString, Toast.LENGTH_SHORT).show();
+            mTargetFace = null;
             mRemoving = false;
+            setRemoveControlsEnabled(true);
         }
 
         @Override
         public void onRemovalSucceeded(Face face, int remaining) {
             if (remaining == 0) {
-                final List<Face> faces = mFaceManager.getEnrolledFaces(mUserId);
-                if (!faces.isEmpty()) {
-                    if (Flags.biometricsOnboardingEducation()) {
-                        mPreference.setEnabled(true);
-                    } else {
-                        mButton.setEnabled(true);
-                    }
-                } else {
-                    mRemoving = false;
+                mTargetFace = null;
+                mRemoving = false;
+                setRemoveControlsEnabled(true);
+                if (mListener != null) {
                     mListener.onRemoved();
                 }
             } else {
@@ -196,28 +212,19 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
         @Override
         public void onClick(DialogInterface dialog, int which) {
             if (which == DialogInterface.BUTTON_POSITIVE) {
-                if (Flags.biometricsOnboardingEducation()) {
-                    mPreference.setEnabled(false);
-                } else {
-                    mButton.setEnabled(false);
-                }
+                setRemoveControlsEnabled(false);
                 final List<Face> faces = mFaceManager.getEnrolledFaces(mUserId);
                 if (faces.isEmpty()) {
                     Log.e(TAG, "No faces");
+                    mTargetFace = null;
+                    mRemoving = false;
                     return;
                 }
-                if (faces.size() > 1) {
-                    Log.e(TAG, "Multiple enrollments: " + faces.size());
-                }
-
-                // Remove the first/only face
-                mFaceUpdater.remove(faces.get(0), mUserId, mRemovalCallback);
+                final Face faceToRemove = mTargetFace != null ? mTargetFace : faces.get(0);
+                mFaceUpdater.remove(faceToRemove, mUserId, mRemovalCallback);
             } else {
-                if (Flags.biometricsOnboardingEducation()) {
-                    mPreference.setEnabled(true);
-                } else {
-                    mButton.setEnabled(true);
-                }
+                setRemoveControlsEnabled(true);
+                mTargetFace = null;
                 mRemoving = false;
             }
 
@@ -229,6 +236,15 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
             }
         }
     };
+
+    private void setRemoveControlsEnabled(boolean enabled) {
+        if (mPreference != null) {
+            mPreference.setEnabled(enabled);
+        }
+        if (mButton != null) {
+            mButton.setEnabled(enabled);
+        }
+    }
 
     public FaceSettingsRemoveButtonPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
@@ -302,21 +318,35 @@ public class FaceSettingsRemoveButtonPreferenceController extends BasePreference
     @Override
     public void onClick(View v) {
         if (v == mButton) {
-            showRemoveDialog();
+            mTargetFace = null;
+            showRemoveDialog(null);
         }
     }
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference preference) {
-        showRemoveDialog();
+        mTargetFace = null;
+        showRemoveDialog(null);
         return true;
     }
 
-    private void showRemoveDialog() {
-        mMetricsFeatureProvider.logClickedPreference(mPreference, getMetricsCategory());
+    /** Prompts to remove a specific enrolled face template. */
+    public void removeFace(@NonNull Face face) {
+        if (mRemoving) {
+            return;
+        }
+        mTargetFace = face;
+        showRemoveDialog(face.getName());
+    }
+
+    private void showRemoveDialog(@Nullable CharSequence faceName) {
+        if (mPreference != null) {
+            mMetricsFeatureProvider.logClickedPreference(mPreference, getMetricsCategory());
+        }
         mRemoving = true;
         ConfirmRemoveDialog confirmRemoveDialog =
-                ConfirmRemoveDialog.newInstance(BiometricUtils.isConvenience(mFaceManager));
+                ConfirmRemoveDialog.newInstance(
+                        BiometricUtils.isConvenience(mFaceManager), faceName);
         confirmRemoveDialog.setOnClickListener(mOnConfirmDialogClickListener);
         confirmRemoveDialog.show(mActivity.getSupportFragmentManager(),
                 ConfirmRemoveDialog.class.getName());
