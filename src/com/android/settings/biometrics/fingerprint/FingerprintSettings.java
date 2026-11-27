@@ -1097,8 +1097,13 @@ private void setupFingerprintUnlockCategoryPreferencesForScreenOffUnlock() {
             updateAddingButtonStyle();
 
             /* Disable preference if too many fingerprints added */
-            final int max = getContext().getResources().getInteger(
-                    com.android.internal.R.integer.config_fingerprintMaxTemplatesPerUser);
+            final List<FingerprintSensorPropertiesInternal> props =
+                    mFingerprintManager.getSensorPropertiesInternal();
+            final int max = (props != null && !props.isEmpty()
+                    && props.get(0).maxEnrollmentsPerUser > 0)
+                    ? props.get(0).maxEnrollmentsPerUser
+                    : getContext().getResources().getInteger(
+                            com.android.internal.R.integer.config_fingerprintMaxTemplatesPerUser);
             boolean tooMany = mFingerprintManager.getEnrolledFingerprints(mUserId).size() >= max;
             // retryFingerprint() will be called when remove finishes
             // need to disable enroll or have a way to determine if enroll is in progress

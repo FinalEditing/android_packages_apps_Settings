@@ -390,6 +390,7 @@
     <string name="safety_center_title" msgid="7732397372178774777">"الأمان والخصوصية"</string>
     <string name="safety_center_summary" msgid="3554867379951053869">"أمان التطبيقات، وقَفل الجهاز، والأذونات"</string>
     <string name="security_settings_face_preference_summary" msgid="6675126437396914838">"تمت إضافة بصمة وجه"</string>
+    <string name="security_settings_face_preference_summary_multiple">"{count,plural, =1{تمت إضافة بصمة وجه واحدة}zero{تمت إضافة # بصمة وجه}two{تمت إضافة بصمتَي وجه}few{تمت إضافة # بصمات وجه}many{تمت إضافة # بصمة وجه}other{تمت إضافة # بصمة وجه}}"</string>
     <string name="security_settings_face_preference_summary_none" msgid="523320857738436024">"يجب إعداد الميزة"</string>
     <string name="security_settings_face_preference_summary_none_new" msgid="1963253146734002815">"إضافة بصمة وجه"</string>
     <string name="security_settings_face_preference_title_new" msgid="7680231874730796331">"بصمة الوجه"</string>
@@ -435,7 +436,10 @@
     <string name="security_settings_face_settings_require_confirmation" msgid="6603039421004198334">"طلب التأكيد دائمًا"</string>
     <string name="security_settings_face_settings_remove_face_model" msgid="812920481303980846">"حذف نموذج الوجه"</string>
     <string name="security_settings_face_settings_remove_dialog_title" msgid="2899669764446232715">"هل تريد حذف نموذج الوجه؟"</string>
+    <string name="security_settings_face_settings_remove_dialog_title_named">"هل تريد حذف <xliff:g id="FACE_NAME">%1$s</xliff:g>؟"</string>
     <string name="security_settings_face_add" msgid="3118249538477856897">"إضافة وجه"</string>
+    <string name="face_add_max">"يمكنك إضافة ما يصل إلى <xliff:g id="COUNT">%d</xliff:g> وجهًا"</string>
+    <string name="face_enroll_button_add">"إضافة وجه آخر"</string>
     <string name="security_settings_fingerprint" msgid="6387775386189204201">"بصمة الإصبع"</string>
     <string name="security_settings_fingerprint_title" msgid="7564944192711394896">"بصمات الأصابع"</string>
     <string name="security_settings_category_use_fingerprint" msgid="4273932435979772330">"استخدام بصمة الإصبع لـ"</string>
@@ -620,6 +624,7 @@
     <string name="security_settings_fingerprint_enroll_error_generic_dialog_message_setup" msgid="8140162986046783546">"حدث خطأ. يمكنك ضبط بصمة إصبعك لاحقًا في \"الإعدادات\"."</string>
     <string name="security_settings_fingerprint_enroll_error_timeout_dialog_message" msgid="3534341971920335247">"يمكنك ضبط بصمة إصبعك لاحقًا."</string>
     <string name="security_settings_fingerprint_enroll_error_generic_dialog_message" msgid="4344665784935791640">"حدث خطأ. يمكنك ضبط بصمة إصبعك لاحقًا."</string>
+    <string name="security_settings_fingerprint_enroll_error_no_space_dialog_message">"لا توجد مساحة كافية في مستشعر البصمة لتخزين المزيد من البصمات. احذف بصمة حالية ثم أعد المحاولة."</string>
     <string name="fingerprint_enroll_button_add" msgid="6652490687672815760">"إضافة بصمة إصبع أخرى"</string>
     <string name="fingerprint_enroll_button_next" msgid="1034110123277869532">"التالي"</string>
     <string name="security_fingerprint_disclaimer_lockscreen_disabled_1" msgid="294529888220959309">"خيار قفل الشاشة غير مفعَّل. لمزيد من المعلومات، يمكنك التواصُل مع المشرف داخل مؤسستك."</string>

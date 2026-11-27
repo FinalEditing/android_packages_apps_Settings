@@ -133,7 +133,9 @@ public class CombinedBiometricStatusUtils {
     public String getSummary() {
         final int numFingerprintsEnrolled = mFingerprintManager != null
                 ? mFingerprintManager.getEnrolledFingerprints(mUserId).size() : 0;
-        final boolean faceEnrolled = hasEnrolledFace();
+        final int numFacesEnrolled = mFaceManager != null
+                ? mFaceManager.getEnrolledFaces(mUserId).size() : 0;
+        final boolean faceEnrolled = numFacesEnrolled > 0;
 
         if (faceEnrolled && numFingerprintsEnrolled > 1) {
             return mContext.getString(
@@ -142,7 +144,10 @@ public class CombinedBiometricStatusUtils {
             return mContext.getString(
                     R.string.security_settings_biometric_preference_summary_both_fp_single);
         } else if (faceEnrolled) {
-            return mContext.getString(R.string.security_settings_face_preference_summary);
+            return numFacesEnrolled > 1
+                    ? StringUtil.getIcuPluralsString(mContext, numFacesEnrolled,
+                            R.string.security_settings_face_preference_summary_multiple)
+                    : mContext.getString(R.string.security_settings_face_preference_summary);
         } else if (numFingerprintsEnrolled > 0) {
             return StringUtil.getIcuPluralsString(mContext, numFingerprintsEnrolled,
                     R.string.security_settings_fingerprint_preference_summary);
