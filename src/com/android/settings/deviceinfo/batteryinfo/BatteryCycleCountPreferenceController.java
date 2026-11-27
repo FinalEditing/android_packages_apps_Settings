@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2023 The Android Open Source Project
+ * Copyright (C) 2026 RisingOS (revived) Android Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,20 +18,19 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.os.BatteryManager;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 /**
- * A controller that manages the information about battery cycle count.
+ * Displays real hardware battery cycle count (including valid 0 cycles on fresh cells).
  */
-public class BatteryCycleCountPreferenceController extends BasePreferenceController {
+public class BatteryCycleCountPreferenceController extends BaseBatteryTelemetryController {
 
-    public BatteryCycleCountPreferenceController(Context context,
-            String preferenceKey) {
+    public BatteryCycleCountPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
     }
 
@@ -41,12 +41,13 @@ public class BatteryCycleCountPreferenceController extends BasePreferenceControl
     }
 
     @Override
-    public CharSequence getSummary() {
-        final Intent batteryIntent = BatteryUtils.getBatteryIntent(mContext);
-        final int cycleCount = batteryIntent.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1);
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        return snapshot.cycleCount >= 0 ? Integer.toString(snapshot.cycleCount) : null;
+    }
 
-        return cycleCount <= 0
-                ? mContext.getText(R.string.battery_cycle_count_not_available)
-                : Integer.toString(cycleCount);
+    @Override
+    protected CharSequence getUnavailableText() {
+        return mContext.getText(R.string.battery_cycle_count_not_available);
     }
 }

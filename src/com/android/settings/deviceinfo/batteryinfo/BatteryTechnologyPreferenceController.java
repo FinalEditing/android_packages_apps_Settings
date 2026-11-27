@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024 Paranoid Android
+ * Copyright (C) 2026 RisingOS (revived) Android Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,34 +18,29 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.os.BatteryManager;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
-/**
- * A controller that manages the information about battery technology.
- */
-public class BatteryTechnologyPreferenceController extends BasePreferenceController {
+/** Displays real hardware battery chemistry / technology. */
+public class BatteryTechnologyPreferenceController extends BaseBatteryTelemetryController {
 
     public BatteryTechnologyPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
     }
 
     @Override
-    public int getAvailabilityStatus() {
-        return AVAILABLE;
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        return !TextUtils.isEmpty(snapshot.technology) ? snapshot.technology : null;
     }
 
     @Override
-    public CharSequence getSummary() {
-        final Intent batteryIntent = BatteryUtils.getBatteryIntent(mContext);
-        final String technology = batteryIntent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
-
-        return technology != null
-                ? technology
-                : mContext.getText(R.string.battery_technology_not_available);
+    protected CharSequence getUnavailableText() {
+        return mContext.getText(R.string.battery_technology_not_available);
     }
 }

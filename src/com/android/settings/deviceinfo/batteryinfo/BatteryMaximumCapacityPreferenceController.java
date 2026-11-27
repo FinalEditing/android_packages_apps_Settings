@@ -18,19 +18,17 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.os.BatteryManager;
 
-import com.android.internal.os.PowerProfile;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 /**
- * A controller that manages the information about battery maximum capacity.
+ * Displays real hardware learned full charge capacity (mAh) and percentage of design capacity.
  */
-public class BatteryMaximumCapacityPreferenceController extends BasePreferenceController {
+public class BatteryMaximumCapacityPreferenceController extends BaseBatteryTelemetryController {
 
     public BatteryMaximumCapacityPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
@@ -38,41 +36,31 @@ public class BatteryMaximumCapacityPreferenceController extends BasePreferenceCo
 
     @Override
     public int getAvailabilityStatus() {
-        boolean isFeatureEnabled = mContext.getResources().getBoolean(R.bool.config_show_battery_maximum_capacity);
+        boolean isFeatureEnabled = mContext.getResources().getBoolean(
+                R.bool.config_show_battery_maximum_capacity);
         return isFeatureEnabled ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
     }
 
     @Override
-    public CharSequence getSummary() {
-        final int[] capacity = getCapacityMah(mContext);
-        if (capacity != null) {
-            int percentage = (capacity[0] * 100) / capacity[1];
-            return mContext.getString(
-                    R.string.battery_maximum_capacity_summary, capacity[0], percentage);
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        if (snapshot.fullCapacityUah <= 0) {
+            return null;
         }
+        final int fullMah = (int) Math.round(snapshot.fullCapacityUah / 1_000.0);
+        if (snapshot.designCapacityUah > 0) {
+            final int designMah = (int) Math.round(snapshot.designCapacityUah / 1_000.0);
+            if (designMah > 0) {
+                final int percentage = (int) Math.round((fullMah * 100.0) / designMah);
+                return mContext.getString(
+                        R.string.battery_maximum_capacity_summary, fullMah, percentage);
+            }
+        }
+        return mContext.getString(R.string.battery_design_capacity_summary, fullMah);
+    }
 
+    @Override
+    protected CharSequence getUnavailableText() {
         return mContext.getString(R.string.battery_maximum_capacity_not_available);
-    }
-
-    static int[] getCapacityMah(Context context) {
-        Intent batteryIntent = BatteryUtils.getBatteryIntent(context);
-        final int maxCapacityUah =
-                batteryIntent.getIntExtra(BatteryManager.EXTRA_MAXIMUM_CAPACITY, -1);
-        int designCapacityUah =
-                batteryIntent.getIntExtra(BatteryManager.EXTRA_DESIGN_CAPACITY, -1);
-        if (designCapacityUah <= 0) {
-            final PowerProfile profile = new PowerProfile(context);
-            designCapacityUah = (int) profile.getBatteryCapacity() * 1000;
-        }
-
-        if (maxCapacityUah > 0 && designCapacityUah > 0) {
-            return new int[] {maxCapacityUah / 1_000, designCapacityUah / 1_000};
-        }
-        return null;
-    }
-
-    static Integer getCapacityPercentage(Context context) {
-        final int[] capacity = getCapacityMah(context);
-        return capacity == null ? null : (capacity[0] * 100) / capacity[1];
     }
 }

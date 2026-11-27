@@ -18,15 +18,22 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
+import android.os.BatteryManager;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
+
+import java.util.Locale;
 
 /**
- * A controller that manages the information about battery health, derived from the battery's
- * maximum capacity relative to its design capacity.
+ * Displays real hardware battery health status combined with real State of Health (SoH)
+ * percentage when reported by the fuel gauge or learned-vs-design capacity.
  */
-public class BatteryHealthPreferenceController extends BasePreferenceController {
+public class BatteryHealthPreferenceController extends BaseBatteryTelemetryController {
 
     private static final int REPLACEMENT_THRESHOLD_PERCENT = 75;
 
@@ -35,19 +42,50 @@ public class BatteryHealthPreferenceController extends BasePreferenceController 
     }
 
     @Override
-    public int getAvailabilityStatus() {
-        return AVAILABLE;
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        final String statusLabel = resolveHealthLabel(snapshot);
+        if (snapshot.sohPercent > 0) {
+            return mContext.getString(
+                    R.string.battery_health_with_soh_summary, statusLabel, snapshot.sohPercent);
+        }
+        return statusLabel;
     }
 
-    @Override
-    public CharSequence getSummary() {
-        final Integer percentage =
-                BatteryMaximumCapacityPreferenceController.getCapacityPercentage(mContext);
-        if (percentage == null) {
-            return mContext.getString(R.string.battery_maximum_capacity_not_available);
+    @NonNull
+    private String resolveHealthLabel(@NonNull BatteryTelemetrySnapshot snapshot) {
+        if (!TextUtils.isEmpty(snapshot.rawHealthText)) {
+            final String lower = snapshot.rawHealthText.trim().toLowerCase(Locale.US);
+            if ("warm".equals(lower)) {
+                return mContext.getString(R.string.battery_health_warm);
+            } else if ("cool".equals(lower)) {
+                return mContext.getString(R.string.battery_health_cool);
+            }
         }
-        return mContext.getString(percentage < REPLACEMENT_THRESHOLD_PERCENT
-                ? R.string.battery_health_needs_replacement
-                : R.string.battery_health_normal);
+
+        switch (snapshot.health) {
+            case BatteryManager.BATTERY_HEALTH_GOOD:
+                if (snapshot.sohPercent > 0 && snapshot.sohPercent < REPLACEMENT_THRESHOLD_PERCENT) {
+                    return mContext.getString(R.string.battery_health_needs_replacement);
+                }
+                return mContext.getString(R.string.battery_health_good);
+            case BatteryManager.BATTERY_HEALTH_OVERHEAT:
+                return mContext.getString(R.string.battery_health_overheat);
+            case BatteryManager.BATTERY_HEALTH_DEAD:
+                return mContext.getString(R.string.battery_health_dead);
+            case BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE:
+                return mContext.getString(R.string.battery_health_over_voltage);
+            case BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE:
+                return mContext.getString(R.string.battery_health_unspecified_failure);
+            case BatteryManager.BATTERY_HEALTH_COLD:
+                return mContext.getString(R.string.battery_health_cold);
+            default:
+                if (snapshot.sohPercent > 0) {
+                    return mContext.getString(snapshot.sohPercent < REPLACEMENT_THRESHOLD_PERCENT
+                            ? R.string.battery_health_needs_replacement
+                            : R.string.battery_health_normal);
+                }
+                return mContext.getString(R.string.battery_health_unknown);
+        }
     }
 }

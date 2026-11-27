@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Copyright (C) 2023 The Android Open Source Project
+  Copyright (C) 2026 RisingOS (revived) Android Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -22,71 +23,214 @@
     android:key="battery_info_screen"
     settings:keywords="@string/keywords_battery_info">
 
-    <Preference
-        android:key="battery_info_technology"
-        android:title="@string/battery_technology"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTechnologyPreferenceController"
-        settings:enableCopying="true"/>
+    <!-- Section 1: Live Power & Status (updates every 1 second) -->
+    <PreferenceCategory
+        android:key="battery_info_category_live"
+        android:title="@string/battery_info_category_live">
 
-    <Preference
-        android:key="battery_info_health"
-        android:title="@string/battery_health"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryHealthPreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_status"
+            android:title="@string/battery_info_status_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryStatusPreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_temperature"
-        android:title="@string/battery_temperature"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTemperaturePreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_level"
+            android:title="@string/battery_info_level_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryLevelPreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_voltage"
-        android:title="@string/battery_voltage"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryVoltagePreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_current_now"
+            android:title="@string/battery_info_current_now_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryCurrentNowPreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_design_capacity"
-        android:title="@string/battery_design_capacity"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryDesignCapacityPreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_current_avg"
+            android:title="@string/battery_info_current_avg_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryCurrentAvgPreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_maximum_capacity"
-        android:title="@string/battery_maximum_capacity"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryMaximumCapacityPreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_power_now"
+            android:title="@string/battery_info_power_now_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryPowerNowPreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_manufacture_date"
-        android:title="@string/battery_manufacture_date"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryManufactureDatePreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_voltage"
+            android:title="@string/battery_voltage"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryVoltagePreferenceController"
+            settings:enableCopying="true"/>
 
-    <Preference
-        android:key="battery_info_first_use_date"
-        android:title="@string/battery_first_use_date"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryFirstUseDatePreferenceController"
-        settings:enableCopying="true"/>
+        <Preference
+            android:key="battery_info_temperature"
+            android:title="@string/battery_temperature"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTemperaturePreferenceController"
+            settings:enableCopying="true"/>
+    </PreferenceCategory>
 
-    <Preference
-        android:key="battery_info_cycle_count"
-        android:title="@string/battery_cycle_count"
-        android:summary="@string/summary_placeholder"
-        settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryCycleCountPreferenceController"
-        settings:enableCopying="true"/>
+    <!-- Section 2: Charging & Input Hardware (updates every 1 second) -->
+    <PreferenceCategory
+        android:key="battery_info_category_charging"
+        android:title="@string/battery_info_category_charging">
+
+        <Preference
+            android:key="battery_info_power_source"
+            android:title="@string/battery_info_power_source_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryPowerSourcePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_charge_type"
+            android:title="@string/battery_info_charge_type_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryChargeTypePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_bypass_status"
+            android:title="@string/battery_info_bypass_status_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryBypassStatusPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_usb_voltage"
+            android:title="@string/battery_info_usb_voltage_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryUsbVoltagePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_usb_current"
+            android:title="@string/battery_info_usb_current_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryUsbCurrentPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_usb_power"
+            android:title="@string/battery_info_usb_power_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryUsbPowerPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_charge_current_limit"
+            android:title="@string/battery_info_charge_current_limit_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryChargeCurrentLimitPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_charger_temp"
+            android:title="@string/battery_info_charger_temp_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryChargerTempPreferenceController"
+            settings:enableCopying="true"/>
+    </PreferenceCategory>
+
+    <!-- Section 3: Battery Health & Capacity -->
+    <PreferenceCategory
+        android:key="battery_info_category_health"
+        android:title="@string/battery_info_category_health">
+
+        <Preference
+            android:key="battery_info_health"
+            android:title="@string/battery_health"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryHealthPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_design_capacity"
+            android:title="@string/battery_design_capacity"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryDesignCapacityPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_maximum_capacity"
+            android:title="@string/battery_maximum_capacity"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryMaximumCapacityPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_cycle_count"
+            android:title="@string/battery_cycle_count"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryCycleCountPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_resistance"
+            android:title="@string/battery_info_resistance_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryResistancePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_voltage_ocv"
+            android:title="@string/battery_info_voltage_ocv_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryOcvVoltagePreferenceController"
+            settings:enableCopying="true"/>
+    </PreferenceCategory>
+
+    <!-- Section 4: Hardware Specifications & Manufacturing -->
+    <PreferenceCategory
+        android:key="battery_info_category_hardware"
+        android:title="@string/battery_info_category_hardware">
+
+        <Preference
+            android:key="battery_info_technology"
+            android:title="@string/battery_technology"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTechnologyPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_model"
+            android:title="@string/battery_info_model_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryModelPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_voltage_range"
+            android:title="@string/battery_info_voltage_range_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryVoltageRangePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_manufacture_date"
+            android:title="@string/battery_manufacture_date"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryManufactureDatePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_first_use_date"
+            android:title="@string/battery_first_use_date"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryFirstUseDatePreferenceController"
+            settings:enableCopying="true"/>
+    </PreferenceCategory>
 
     <com.android.settingslib.widget.FooterPreference
         android:key="battery_info_footer"
-        android:title="@string/battery_cycle_count_footer"
+        android:title="@string/battery_info_live_footer"
         settings:searchable="false" />
 </PreferenceScreen>

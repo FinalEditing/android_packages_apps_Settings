@@ -18,58 +18,49 @@
 package com.android.settings.deviceinfo.batteryinfo;
 
 import android.content.Context;
-import android.content.Intent;
-import android.icu.text.MeasureFormat;
-import android.icu.util.Measure;
-import android.icu.util.MeasureUnit;
-import android.os.BatteryManager;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
-import com.android.settings.core.BasePreferenceController;
-import com.android.settingslib.fuelgauge.BatteryUtils;
+import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 import java.util.Locale;
 
 /**
- * A controller that manages the information about battery voltage.
+ * Displays live battery terminal voltage with millivolt precision (3 decimal volts).
  */
-public class BatteryVoltagePreferenceController extends BasePreferenceController {
+public class BatteryVoltagePreferenceController extends BaseBatteryTelemetryController {
 
-    private static final int UNDER_VOLTAGE_THRESHOLD_MV = 3300;
-    private static final int OVER_VOLTAGE_THRESHOLD_MV = 4500;
+    private static final long UNDER_VOLTAGE_THRESHOLD_UV = 3_300_000L;
+    private static final long OVER_VOLTAGE_THRESHOLD_UV = 4_550_000L;
 
     public BatteryVoltagePreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
     }
 
     @Override
-    public int getAvailabilityStatus() {
-        return AVAILABLE;
+    @Nullable
+    protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
+        if (snapshot.voltageUv <= 0) {
+            return null;
+        }
+        final double volts = snapshot.voltageUv / 1_000_000.0;
+        final String formattedVoltage = String.format(Locale.getDefault(), "%.3f V", volts);
+        final int statusRes;
+        if (snapshot.voltageUv < UNDER_VOLTAGE_THRESHOLD_UV) {
+            statusRes = R.string.battery_voltage_under;
+        } else if (snapshot.voltageUv > OVER_VOLTAGE_THRESHOLD_UV) {
+            statusRes = R.string.battery_voltage_over;
+        } else {
+            statusRes = R.string.battery_voltage_normal;
+        }
+        return mContext.getString(R.string.battery_voltage_summary,
+                mContext.getString(statusRes), formattedVoltage);
     }
 
     @Override
-    public CharSequence getSummary() {
-        final Intent batteryIntent = BatteryUtils.getBatteryIntent(mContext);
-        final int voltageMillivolts = batteryIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
-
-        if (voltageMillivolts > 0) {
-            float voltage = voltageMillivolts / 1_000f;
-
-            final String value = MeasureFormat.getInstance(
-                            Locale.getDefault(), MeasureFormat.FormatWidth.SHORT)
-                    .format(new Measure(voltage, MeasureUnit.VOLT));
-            final int statusRes;
-            if (voltageMillivolts < UNDER_VOLTAGE_THRESHOLD_MV) {
-                statusRes = R.string.battery_voltage_under;
-            } else if (voltageMillivolts > OVER_VOLTAGE_THRESHOLD_MV) {
-                statusRes = R.string.battery_voltage_over;
-            } else {
-                statusRes = R.string.battery_voltage_normal;
-            }
-            return mContext.getString(R.string.battery_voltage_summary,
-                    mContext.getString(statusRes), value);
-        }
-
+    protected CharSequence getUnavailableText() {
         return mContext.getText(R.string.battery_voltage_not_available);
     }
 }

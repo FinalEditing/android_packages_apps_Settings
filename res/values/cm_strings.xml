@@ -257,4 +257,66 @@
     <string name="max_ring_volume_title">Ring</string>
     <string name="max_notification_volume_title">Notification</string>
     <string name="steps_unit">steps</string>
+
+    <!-- Battery Info: Live hardware telemetry categories & items -->
+    <string name="battery_info_category_live">Live power &amp; status</string>
+    <string name="battery_info_category_charging">Charging &amp; input</string>
+    <string name="battery_info_category_health">Health &amp; capacity</string>
+    <string name="battery_info_category_hardware">Hardware specifications</string>
+
+    <string name="battery_info_status_title">Status</string>
+    <string name="battery_info_status_bypass">Bypass charging</string>
+    <string name="battery_info_status_charging_live">Charging</string>
+    <string name="battery_info_status_discharging_live">Discharging</string>
+    <string name="battery_info_status_full_live">Full</string>
+    <string name="battery_info_status_not_charging_live">Not charging</string>
+
+    <string name="battery_info_level_title">Battery level &amp; charge</string>
+    <string name="battery_info_level_with_charge_summary">%1$d%% (%2$,d mAh)</string>
+    <string name="battery_info_level_only_summary">%1$d%%</string>
+
+    <string name="battery_info_current_now_title">Live current</string>
+    <string name="battery_info_current_avg_title">Average current</string>
+    <string name="battery_info_power_now_title">Live power</string>
+    <string name="battery_info_flow_summary">%1$s (%2$s)</string>
+    <string name="battery_info_flow_charging">Charging</string>
+    <string name="battery_info_flow_discharging">Discharging</string>
+    <string name="battery_info_flow_bypass">Bypass</string>
+
+    <string name="battery_temperature_warm">Warm</string>
+    <string name="battery_health_warm">Warm</string>
+    <string name="battery_health_cool">Cool</string>
+    <string name="battery_health_with_soh_summary">%1$s (%2$d%%)</string>
+
+    <string name="battery_info_power_source_title">Power source &amp; protocol</string>
+    <string name="battery_info_power_source_disconnected">Disconnected (On battery)</string>
+    <string name="battery_info_power_source_connected">Connected</string>
+
+    <string name="battery_info_charge_type_title">Charging stage</string>
+    <string name="battery_info_charge_type_bypass">Bypass (Direct power)</string>
+    <string name="battery_info_charge_type_fast">Fast</string>
+    <string name="battery_info_charge_type_taper">Taper</string>
+    <string name="battery_info_charge_type_trickle">Trickle</string>
+    <string name="battery_info_charge_type_none">None</string>
+
+    <string name="battery_info_bypass_status_title">Bypass charging</string>
+    <string name="battery_info_bypass_unsupported">Not supported by kernel</string>
+    <string name="battery_info_bypass_active">Active (Powered by charger)</string>
+    <string name="battery_info_bypass_inactive">Supported (Inactive)</string>
+
+    <string name="battery_info_usb_voltage_title">Input voltage (VBUS)</string>
+    <string name="battery_info_usb_current_title">Input current (USBIN)</string>
+    <string name="battery_info_usb_current_with_max_summary">%1$,d mA (Max %2$,d mA)</string>
+    <string name="battery_info_usb_current_max_only_summary">Max %1$,d mA</string>
+    <string name="battery_info_usb_power_title">Input power</string>
+    <string name="battery_info_charge_current_limit_title">Charge current limit (FCC)</string>
+    <string name="battery_info_charge_limit_effective_max_summary">%1$,d mA / %2$,d mA</string>
+    <string name="battery_info_charger_temp_title">Charger IC temperature</string>
+
+    <string name="battery_info_resistance_title">Internal resistance (ESR)</string>
+    <string name="battery_info_voltage_ocv_title">Open-circuit voltage (OCV)</string>
+    <string name="battery_info_model_title">Battery model &amp; profile</string>
+    <string name="battery_info_voltage_range_title">Operating voltage range</string>
+    <string name="battery_info_live_footer">Live hardware telemetry updates every second directly from the power supply and fuel gauge drivers. Cycle count reflects the total number of full charge cycles completed.</string>
+
 </resources>
