@@ -319,4 +319,10 @@
     <string name="battery_info_voltage_range_title">Operating voltage range</string>
     <string name="battery_info_live_footer">Live hardware telemetry updates every second directly from the power supply and fuel gauge drivers. Cycle count reflects the total number of full charge cycles completed.</string>
 
+    <!-- Manual Bypass Charging switch in Battery Settings -->
+    <string name="bypass_charging_title">Bypass charging</string>
+    <string name="bypass_charging_summary">Power the device directly from the charger without charging the battery to reduce heat and wear</string>
+    <string name="bypass_charging_summary_active">Active — powering device directly from charger without charging the battery</string>
+    <string name="bypass_charging_summary_enabled_unplugged">Enabled — will power device directly from charger when plugged in</string>
+    <string name="keywords_bypass_charging">bypass charging, direct power, pass through, battery, charger</string>
 </resources>

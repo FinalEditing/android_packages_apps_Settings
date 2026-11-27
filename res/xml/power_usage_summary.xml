@@ -86,6 +86,15 @@
             android:key="charging_control"
             settings:requiresService="lineagehealth" />
 
+        <!-- Bypass charging -->
+        <SwitchPreferenceCompat
+            android:key="bypass_charging"
+            android:title="@string/bypass_charging_title"
+            android:summary="@string/bypass_charging_summary"
+            settings:controller="com.android.settings.fuelgauge.BypassChargingPreferenceController"
+            settings:keywords="@string/keywords_bypass_charging"
+            settings:requiresService="lineagehealth" />
+
         <!-- Charging speed -->
         <ListPreference
             android:entries="@*lineageos.platform:array/charging_speed_entries"
