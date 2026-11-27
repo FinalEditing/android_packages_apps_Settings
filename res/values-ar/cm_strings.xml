@@ -145,4 +145,10 @@
     <string name="battery_info_voltage_range_title">نطاق الجهد التشغيلي</string>
     <string name="battery_info_live_footer">تتحدث قراءات العتاد الحية كل ثانية مباشرة من تعريفات البطارية ومقياس الوقود. يعكس عدد الدورات إجمالي دورات الشحن الكاملة.</string>
 
+    <!-- Manual Bypass Charging switch in Battery Settings -->
+    <string name="bypass_charging_title">تجاوز الشحن (Bypass Charging)</string>
+    <string name="bypass_charging_summary">تشغيل الجهاز مباشرة من الشاحن دون شحن البطارية لتقليل الحرارة والحفاظ على عمرها</string>
+    <string name="bypass_charging_summary_active">نشط — يتم تشغيل الجهاز مباشرة من الشاحن دون شحن البطارية</string>
+    <string name="bypass_charging_summary_enabled_unplugged">مُفعّل — سيتم تشغيل الجهاز مباشرة من الشاحن عند توصيله</string>
+    <string name="keywords_bypass_charging">تجاوز الشحن, bypass charging, طاقة مباشرة, البطارية, الشاحن</string>
 </resources>
