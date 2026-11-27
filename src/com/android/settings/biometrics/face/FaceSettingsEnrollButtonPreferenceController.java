@@ -22,6 +22,8 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.PolicyEnforcementInfo;
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.face.FaceManager;
+import android.hardware.face.FaceSensorPropertiesInternal;
 import android.view.View;
 import android.widget.Button;
 
@@ -29,6 +31,7 @@ import androidx.annotation.NonNull;
 import androidx.preference.Preference;
 
 import com.android.settings.R;
+import com.android.settings.Utils;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.flags.Flags;
 import com.android.settings.password.ChooseLockSettingsHelper;
@@ -37,6 +40,8 @@ import com.android.settingslib.widget.LayoutPreference;
 
 import com.google.android.setupdesign.util.ButtonStyler;
 import com.google.android.setupdesign.util.PartnerStyleHelper;
+
+import java.util.List;
 
 /**
  * Preference controller that allows a user to enroll their face.
@@ -70,9 +75,23 @@ public class FaceSettingsEnrollButtonPreferenceController extends BasePreference
     public void updateState(@NonNull Preference preference) {
         super.updateState(preference);
         final boolean isAdminBlockingAuth = isAdminRestricted();
+        final FaceManager faceManager = Utils.getFaceManagerOrNull(mContext);
+        int maxFaces = mContext.getResources().getInteger(
+                com.android.internal.R.integer.config_faceMaxTemplatesPerUser);
+        int enrolledCount = 0;
+        if (faceManager != null) {
+            final List<FaceSensorPropertiesInternal> props =
+                    faceManager.getSensorPropertiesInternal();
+            if (props != null && !props.isEmpty() && props.get(0).maxEnrollmentsPerUser > 0) {
+                maxFaces = props.get(0).maxEnrollmentsPerUser;
+            }
+            enrolledCount = faceManager.getEnrolledFaces(mUserId).size();
+        }
+        final boolean tooMany = enrolledCount >= maxFaces;
 
         if (FACE_FEATURES_ENABLED) {
-            preference.setEnabled(!isAdminBlockingAuth);
+            preference.setSummary(tooMany ? mContext.getString(R.string.face_add_max, maxFaces) : "");
+            preference.setEnabled(!isAdminBlockingAuth && !tooMany);
         } else {
             mButton = ((LayoutPreference) preference).findViewById(
                     R.id.security_settings_face_settings_enroll_button);
@@ -82,7 +101,7 @@ public class FaceSettingsEnrollButtonPreferenceController extends BasePreference
             }
 
             mButton.setOnClickListener(this);
-            mButton.setEnabled(!isAdminBlockingAuth);
+            mButton.setEnabled(!isAdminBlockingAuth && !tooMany);
         }
     }
 

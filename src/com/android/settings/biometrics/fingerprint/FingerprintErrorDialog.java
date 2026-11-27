@@ -129,6 +129,9 @@ public class FingerprintErrorDialog extends InstrumentedDialogFragment {
             case FingerprintManager.FINGERPRINT_ERROR_UNABLE_TO_PROCESS:
                 return R.string
                         .security_settings_fingerprint_enroll_error_unable_to_process_message_setup;
+            case FingerprintManager.FINGERPRINT_ERROR_NO_SPACE:
+                return R.string
+                        .security_settings_fingerprint_enroll_error_no_space_dialog_message;
             default:
                 // There's nothing specific to tell the user about. Ask them to try again.
                 return R.string
@@ -150,6 +153,9 @@ public class FingerprintErrorDialog extends InstrumentedDialogFragment {
             case FingerprintManager.FINGERPRINT_ERROR_UNABLE_TO_PROCESS:
                 return R.string
                         .security_settings_fingerprint_enroll_error_unable_to_process_message;
+            case FingerprintManager.FINGERPRINT_ERROR_NO_SPACE:
+                return R.string
+                        .security_settings_fingerprint_enroll_error_no_space_dialog_message;
             default:
                 // There's nothing specific to tell the user about. Ask them to try again.
                 return R.string.security_settings_fingerprint_enroll_error_generic_dialog_message;

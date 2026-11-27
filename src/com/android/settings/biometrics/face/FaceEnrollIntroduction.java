@@ -493,10 +493,25 @@ public class FaceEnrollIntroduction extends BiometricEnrollIntroduction {
 
     private boolean maxFacesEnrolled() {
         if (mFaceManager != null) {
-            // This will need to be updated for devices with multiple face sensors.
+            final boolean isSetupWizard = WizardManagerHelper.isAnySetupWizard(getIntent());
+            final boolean isDeferredSetupWizard =
+                    WizardManagerHelper.isDeferredSetupWizard(getIntent());
+            final boolean isPortalSetupWizard =
+                    WizardManagerHelper.isPortalSetupWizard(getIntent());
             final int numEnrolledFaces = mFaceManager.getEnrolledFaces(mUserId).size();
-            final int maxFacesEnrollable = getApplicationContext().getResources()
-                    .getInteger(R.integer.suw_max_faces_enrollable);
+            if (isSetupWizard && !isDeferredSetupWizard && !isPortalSetupWizard) {
+                final int maxFacesEnrollableIfSUW = getApplicationContext().getResources()
+                        .getInteger(R.integer.suw_max_faces_enrollable);
+                return numEnrolledFaces >= maxFacesEnrollableIfSUW;
+            }
+            // This will need to be updated for devices with multiple face sensors.
+            final List<FaceSensorPropertiesInternal> props =
+                    mFaceManager.getSensorPropertiesInternal();
+            final int maxFacesEnrollable = (props != null && !props.isEmpty()
+                    && props.get(0).maxEnrollmentsPerUser > 0)
+                    ? props.get(0).maxEnrollmentsPerUser
+                    : getApplicationContext().getResources().getInteger(
+                            com.android.internal.R.integer.config_faceMaxTemplatesPerUser);
             return numEnrolledFaces >= maxFacesEnrollable;
         } else {
             return false;

@@ -35,10 +35,13 @@ import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ResourceId;
+import android.hardware.face.Face;
 import android.hardware.face.FaceManager;
+import android.hardware.face.FaceSensorPropertiesInternal;
 import android.os.Bundle;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Button;
 
@@ -96,6 +99,8 @@ public class FaceSettings extends DashboardFragment {
             "security_settings_face_remove";
     private static final String PREF_KEY_FACE_ENROLL =
             "security_settings_face_enroll";
+    private static final String PREF_KEY_FACE_ITEM_PREFIX =
+            "security_settings_face_item_";
     public static final String SECURITY_SETTINGS_FACE_MANAGE_CATEGORY =
             "security_settings_face_manage_category";
 
@@ -127,14 +132,16 @@ public class FaceSettings extends DashboardFragment {
     private boolean mFaceFeaturesEnabled = true;
 
     private final FaceSettingsRemoveButtonPreferenceController.Listener mRemovalListener = () -> {
-
-        // Disable the toggles until the user re-enrolls
-        for (Preference preference : mTogglePreferences) {
-            preference.setEnabled(false);
+        final boolean hasEnrolled = mFaceManager.hasEnrolledTemplates(mUserId);
+        if (!hasEnrolled) {
+            // Disable the toggles until the user re-enrolls
+            for (Preference preference : mTogglePreferences) {
+                if (preference != null) {
+                    preference.setEnabled(false);
+                }
+            }
         }
-
-        // Hide the "remove" button and show the "set up face authentication" button.
-        updateFaceAddAndRemovePreference(false);
+        updateFaceAddAndRemovePreference(hasEnrolled);
     };
 
     private final FaceSettingsEnrollButtonPreferenceController.Listener mEnrollListener = intent ->
@@ -537,13 +544,61 @@ public class FaceSettings extends DashboardFragment {
         return mControllers;
     }
 
+    private int getMaxFacesEnrollable() {
+        final List<FaceSensorPropertiesInternal> props =
+                mFaceManager != null ? mFaceManager.getSensorPropertiesInternal() : null;
+        if (props != null && !props.isEmpty() && props.get(0).maxEnrollmentsPerUser > 0) {
+            return props.get(0).maxEnrollmentsPerUser;
+        }
+        return getResources().getInteger(
+                com.android.internal.R.integer.config_faceMaxTemplatesPerUser);
+    }
+
     private void updateFaceAddAndRemovePreference(boolean hasEnrolled) {
         if (mFaceFeaturesEnabled) {
             mFaceEnrolledCategory.setVisible(true);
-            mFaceRemoveButton.setVisible(hasEnrolled);
-            mFaceEnrollButton.setVisible(!hasEnrolled);
+            mFaceRemoveButton.setVisible(false);
+
+            // Clear previously added dynamic face items
+            for (int i = mFaceEnrolledCategory.getPreferenceCount() - 1; i >= 0; i--) {
+                final Preference pref = mFaceEnrolledCategory.getPreference(i);
+                final String key = pref.getKey();
+                if (key != null && key.startsWith(PREF_KEY_FACE_ITEM_PREFIX)) {
+                    mFaceEnrolledCategory.removePreference(pref);
+                }
+            }
+
+            final List<Face> enrolledFaces = mFaceManager.getEnrolledFaces(mUserId);
+            final int maxFaces = getMaxFacesEnrollable();
+
+            for (int i = 0; i < enrolledFaces.size(); i++) {
+                final Face face = enrolledFaces.get(i);
+                final FacePreference facePref = new FacePreference(getPrefContext());
+                facePref.setKey(PREF_KEY_FACE_ITEM_PREFIX + face.getBiometricId());
+                CharSequence title = face.getName();
+                if (TextUtils.isEmpty(title)) {
+                    title = getString(com.android.internal.R.string.face_name_template, i + 1);
+                }
+                facePref.setTitle(title);
+                facePref.setIcon(R.drawable.ic_face);
+                facePref.setOrder(i);
+                facePref.setPersistent(false);
+                facePref.setOnPreferenceClickListener(preference -> {
+                    mRemoveController.removeFace(face);
+                    return true;
+                });
+                mFaceEnrolledCategory.addPreference(facePref);
+            }
+
+            final boolean tooMany = enrolledFaces.size() >= maxFaces;
+            mFaceEnrollButton.setOrder(enrolledFaces.size() + 1);
+            mFaceEnrollButton.setVisible(true);
+            mFaceEnrollButton.setSummary(tooMany ? getString(R.string.face_add_max, maxFaces) : "");
+            mFaceEnrollButton.setEnabled(!tooMany && !isDisabledByAdmin());
         } else {
-            mEnrollButton.setVisible(!hasEnrolled);
+            final int maxFaces = getMaxFacesEnrollable();
+            final int enrolledCount = mFaceManager.getEnrolledFaces(mUserId).size();
+            mEnrollButton.setVisible(enrolledCount < maxFaces);
             mRemoveButton.setVisible(hasEnrolled);
         }
     }

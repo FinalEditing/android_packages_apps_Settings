@@ -92,8 +92,11 @@ public class FaceFeatureProviderImpl implements FaceFeatureProvider {
     @Override
     public int getMaxEnrollableCount(@NonNull Context context) {
         if (mMaxEnrollableCount == -1) {
-            Log.e(TAG, "The max enrollable count is not yet initialized.");
-            return 0;
+            final int fallback = context.getResources().getInteger(
+                    com.android.internal.R.integer.config_faceMaxTemplatesPerUser);
+            Log.w(TAG, "The max enrollable count is not yet initialized; using fallback="
+                    + fallback);
+            return fallback;
         }
         return mMaxEnrollableCount;
     }

@@ -33,6 +33,7 @@ import com.android.settings.biometrics.ParentalControlsUtils;
 import com.android.settings.flags.Flags;
 import com.android.settingslib.RestrictedLockUtils.EnforcedAdmin;
 import com.android.settingslib.RestrictedLockUtilsInternal;
+import com.android.settingslib.utils.StringUtil;
 
 /** Utilities for face details shared between Security Settings and Safety Center. */
 public class FaceStatusUtils {
@@ -113,14 +114,19 @@ public class FaceStatusUtils {
             return mContext.getString(
                     com.android.settingslib.widget.restricted.R.string.disabled_by_admin);
         } else {
+            if (hasEnrolled()) {
+                final int count = mFaceManager.getEnrolledFaces(mUserId).size();
+                if (count > 1) {
+                    return StringUtil.getIcuPluralsString(mContext, count,
+                            R.string.security_settings_face_preference_summary_multiple);
+                }
+                return mContext.getResources().getString(
+                        R.string.security_settings_face_preference_summary);
+            }
             int summaryNoneResId = Flags.biometricsOnboardingEducation()
                     ? R.string.security_settings_face_preference_summary_none_new
                     : R.string.security_settings_face_preference_summary_none;
-            return mContext.getResources()
-                    .getString(
-                            hasEnrolled()
-                                    ? R.string.security_settings_face_preference_summary
-                                    : summaryNoneResId);
+            return mContext.getResources().getString(summaryNoneResId);
         }
     }
 

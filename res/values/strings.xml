@@ -923,6 +923,11 @@
     <!-- Note: Update FaceEnrollParentalConsent.CONSENT_STRING_RESOURCES when any _consent_ strings are added or removed. -->
     <!-- Message shown in summary field when face unlock is set up. [CHAR LIMIT=40] -->
     <string name="security_settings_face_preference_summary">Face added</string>
+    <!-- Message showing the current number of faces set up. -->
+    <string name="security_settings_face_preference_summary_multiple">{count, plural,
+        =1      {Face added}
+        other   {# faces added}
+        }</string>
     <!-- Message shown in summary field when Face Unlock is not set up. [CHAR LIMIT=54] -->
     <string name="security_settings_face_preference_summary_none">Setup needed</string>
     <!-- Message shown in summary field when Face Unlock is not set up. [CHAR LIMIT=54] -->
@@ -1014,8 +1019,14 @@
     <string name="security_settings_face_settings_remove_face_model">Delete face model</string>
     <!-- Dialog title shown when the user removes an enrollment [CHAR LIMIT=35] -->
     <string name="security_settings_face_settings_remove_dialog_title">Delete face model?</string>
+    <!-- Dialog title shown when the user removes a specific named face enrollment -->
+    <string name="security_settings_face_settings_remove_dialog_title_named">Delete <xliff:g id="face_name" example="Face 1">%1$s</xliff:g>?</string>
     <!-- Title shown for adding face in face settings page. -->
     <string name="security_settings_face_add">Add face</string>
+    <!-- Summary shown when the maximum number of faces have been added. -->
+    <string name="face_add_max">You can add up to <xliff:g id="count" example="20">%d</xliff:g> faces</string>
+    <!-- Button text to enroll another face after finishing enrollment -->
+    <string name="face_enroll_button_add">Add another</string>
 
     <!-- Fingerprint enrollment and settings -->
     <skip />
@@ -1406,6 +1417,8 @@
     <string name="security_settings_fingerprint_enroll_error_timeout_dialog_message">You can set up your fingerprint later.</string>
     <!-- Dialog message for dialog which shows when finger cannot be enrolled due to an internal error or fingerprint can't be read. -->
     <string name="security_settings_fingerprint_enroll_error_generic_dialog_message">Something went wrong. You can set up your fingerprint later.</string>
+    <!-- Dialog message shown when fingerprint sensor hardware has no more storage slots for templates. -->
+    <string name="security_settings_fingerprint_enroll_error_no_space_dialog_message">No space available on the fingerprint sensor to store more fingerprints. Delete an existing fingerprint and try again.</string>
     <!-- Button text shown at the end of enrollment that allows the user to add another fingerprint -->
     <string name="fingerprint_enroll_button_add">Add another</string>
     <!-- Button text shown at the end of enrollment that allows the user to move to the next step -->
