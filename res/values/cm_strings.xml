@@ -368,4 +368,68 @@
     <string name="battery_header_bypass_charging_summary">%1$s — Bypass charging active</string>
     <string name="keywords_bypass_charging">bypass charging, direct power, pass through, battery, charger</string>
 
+    <!-- Flash Notification Customization -->
+    <string name="flash_notification_customization_title">Flash notification customization</string>
+    <string name="flash_notification_customization_keywords">flash notification customization, pulse count, flash speed, flash frequency, flash duration, flashlight strength, call flash speed, alarm flash speed</string>
+    <string name="flash_notification_customization_intro">Fine-tune how your camera flash and screen flash behave for notifications, incoming calls, and alarms. All controls support custom values.</string>
+    <string name="flash_notification_customization_summary_format">%1$s • %2$s • %3$d%%</string>
+    <string name="flash_notification_customization_category_pattern">Notification flash pattern</string>
+    <string name="flash_notification_customization_category_strength">Flashlight strength</string>
+    <string name="flash_notification_customization_category_calls_alarms">Calls and alarms</string>
+    <string name="flash_notification_customization_category_actions">Preview &amp; custom values</string>
+
+    <string name="flash_notification_pulse_count_title">Flash pulse count</string>
+    <string name="flash_notification_pulse_count_single">1 pulse per notification</string>
+    <string name="flash_notification_pulse_count_multiple">%1$d pulses per notification</string>
+    <string name="flash_notification_pulse_count_short_single">1 pulse</string>
+    <string name="flash_notification_pulse_count_short_multiple">%1$d pulses</string>
+    <string name="flash_notification_pulse_count_label">%1$d</string>
+
+    <string name="flash_notification_speed_title">Flash speed</string>
+    <string name="flash_notification_speed_very_slow">Very slow</string>
+    <string name="flash_notification_speed_slow">Slow</string>
+    <string name="flash_notification_speed_normal">Normal</string>
+    <string name="flash_notification_speed_fast">Fast</string>
+    <string name="flash_notification_speed_very_fast">Very fast</string>
+    <string name="flash_notification_speed_custom">Custom</string>
+    <string name="flash_notification_speed_summary_format">%1$s (%2$d ms on / %3$d ms off)</string>
+
+    <string name="flash_notification_frequency_title">Flash frequency (pulses/sec)</string>
+    <string name="flash_notification_frequency_summary">%1$.2f pulses/sec</string>
+    <string name="flash_notification_frequency_label">%1$.2f/s</string>
+
+    <string name="flash_notification_on_duration_title">Flash on duration (ms)</string>
+    <string name="flash_notification_off_duration_title">Flash off duration (ms)</string>
+    <string name="flash_notification_duration_ms_value">%1$d ms</string>
+
+    <string name="flash_notification_torch_strength_title">Flashlight strength</string>
+    <string name="flash_notification_torch_strength_label">%1$d%%</string>
+    <string name="flash_notification_torch_strength_summary_level">%1$d%% (Hardware level %2$d of %3$d)</string>
+    <string name="flash_notification_torch_strength_summary_fixed">%1$d%% • Standard hardware brightness on this device</string>
+    <string name="flash_notification_torch_strength_summary_no_torch">%1$d%% • Camera flash unavailable on this device</string>
+
+    <string name="flash_notification_call_alarm_speed_title">Calls and alarm flash speed</string>
+    <string name="flash_notification_call_alarm_speed_label">%1$.2f×</string>
+    <string name="flash_notification_call_alarm_speed_summary">%1$.2f× • %2$s (%3$d ms on / %4$d ms off)</string>
+    <string name="flash_notification_call_alarm_speed_rapid">Rapid</string>
+
+    <string name="flash_notification_preview_notification_title">Preview notification flash</string>
+    <string name="flash_notification_preview_call_alarm_title">Preview call &amp; alarm flash</string>
+    <string name="flash_notification_custom_values_title">Enter custom exact values</string>
+    <string name="flash_notification_custom_values_summary">Type exact numeric values for pulse count, frequency, durations, strength, and call/alarm speed</string>
+    <string name="flash_notification_custom_values_dialog_title">Custom flash values</string>
+    <string name="flash_notification_custom_values_pulse_hint">Flash pulse count (1–20)</string>
+    <string name="flash_notification_custom_values_freq_hint">Flash frequency (0.25–10.00 pulses/sec)</string>
+    <string name="flash_notification_custom_values_on_hint">Flash on duration (50–2000 ms)</string>
+    <string name="flash_notification_custom_values_off_hint">Flash off duration (50–2000 ms)</string>
+    <string name="flash_notification_custom_values_strength_hint">Flashlight strength (1–100%)</string>
+    <string name="flash_notification_custom_values_call_alarm_hint">Calls &amp; alarm speed (25–500%)</string>
+    <string name="flash_notification_custom_values_apply">Apply</string>
+    <string name="flash_notification_custom_values_applied">Custom flash values applied</string>
+    <string name="flash_notification_reset_title">Reset to defaults</string>
+    <string name="flash_notification_reset_summary">Restore default pulse count, speed, timing, and strength</string>
+    <string name="flash_notification_reset_done">Flash notification settings reset to defaults</string>
+    <string name="flash_notification_customization_footer">Changes apply immediately to incoming notifications, calls, and alarms. Flashlight strength uses native multi-level control on supported hardware and falls back safely to standard torch brightness on fixed-level hardware. Use rapid flash speeds with caution if you are light sensitive.</string>
+    <string name="flash_notification_slider_decrease_desc">Decrease value</string>
+    <string name="flash_notification_slider_increase_desc">Increase value</string>
 </resources>

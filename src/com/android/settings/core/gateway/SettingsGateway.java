@@ -31,6 +31,7 @@ import com.android.settings.accessibility.AccessibilitySettings;
 import com.android.settings.accessibility.AccessibilitySettingsForSetupWizard;
 import com.android.settings.accessibility.CaptioningPropertiesFragment;
 import com.android.settings.accessibility.ColorAndMotionFragment;
+import com.android.settings.accessibility.FlashNotificationCustomizationFragment;
 import com.android.settings.accessibility.FlashNotificationsPreferenceFragment;
 import com.android.settings.accessibility.HearingDevicePairingFragment;
 import com.android.settings.accessibility.TextReadingPreferenceFragment;
@@ -438,6 +439,7 @@ public class SettingsGateway {
             AppLockSubSettingsFragment.class.getName(),
             MagnificationPreferenceFragment.class.getName(),
             FlashNotificationsPreferenceFragment.class.getName(),
+            FlashNotificationCustomizationFragment.class.getName(),
             BundlePreferenceFragment.class.getName(),
             SystemLocalePickerFragment.class.getName(),
             AppLocalePickerFragment.class.getName(),
