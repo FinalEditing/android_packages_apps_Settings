@@ -194,4 +194,68 @@
     <string name="battery_header_bypass_charging_summary">%1$s — تجاوز الشحن نشط</string>
     <string name="keywords_bypass_charging">تجاوز الشحن, bypass charging, طاقة مباشرة, البطارية, الشاحن</string>
 
+    <!-- Flash Notification Customization -->
+    <string name="flash_notification_customization_title">تخصيص إشعارات الوميض</string>
+    <string name="flash_notification_customization_keywords">تخصيص إشعارات الوميض, فلاش, عدد الومضات, سرعة الوميض, تردد الوميض, مدة تشغيل الفلاش, مدة إيقاف الفلاش, قوة الفلاش, سرعة وميض المكالمات والمنبه</string>
+    <string name="flash_notification_customization_intro">خصّص سلوك وميض الكاميرا والشاشة بدقة للإشعارات والمكالمات الواردة والمنبّهات. جميع الإعدادات تدعم القيم المخصصة.</string>
+    <string name="flash_notification_customization_summary_format">%1$s • %2$s • %3$d%%</string>
+    <string name="flash_notification_customization_category_pattern">نمط وميض الإشعارات</string>
+    <string name="flash_notification_customization_category_strength">قوة الفلاش</string>
+    <string name="flash_notification_customization_category_calls_alarms">المكالمات والمنبّهات</string>
+    <string name="flash_notification_customization_category_actions">المعاينة والقيم المخصصة</string>
+
+    <string name="flash_notification_pulse_count_title">عدد ومضات الفلاش</string>
+    <string name="flash_notification_pulse_count_single">ومضة واحدة لكل إشعار</string>
+    <string name="flash_notification_pulse_count_multiple">%1$d ومضات لكل إشعار</string>
+    <string name="flash_notification_pulse_count_short_single">ومضة واحدة</string>
+    <string name="flash_notification_pulse_count_short_multiple">%1$d ومضات</string>
+    <string name="flash_notification_pulse_count_label">%1$d</string>
+
+    <string name="flash_notification_speed_title">سرعة الوميض</string>
+    <string name="flash_notification_speed_very_slow">بطيء جدًا</string>
+    <string name="flash_notification_speed_slow">بطيء</string>
+    <string name="flash_notification_speed_normal">عادي</string>
+    <string name="flash_notification_speed_fast">سريع</string>
+    <string name="flash_notification_speed_very_fast">سريع جدًا</string>
+    <string name="flash_notification_speed_custom">مخصص</string>
+    <string name="flash_notification_speed_summary_format">%1$s (%2$d مللي ثانية تشغيل / %3$d مللي ثانية إيقاف)</string>
+
+    <string name="flash_notification_frequency_title">تردد الوميض (ومضة/ثانية)</string>
+    <string name="flash_notification_frequency_summary">%1$.2f ومضة/ثانية</string>
+    <string name="flash_notification_frequency_label">%1$.2f/ث</string>
+
+    <string name="flash_notification_on_duration_title">مدة تشغيل الفلاش (مللي ثانية)</string>
+    <string name="flash_notification_off_duration_title">مدة إيقاف الفلاش (مللي ثانية)</string>
+    <string name="flash_notification_duration_ms_value">%1$d مللي ثانية</string>
+
+    <string name="flash_notification_torch_strength_title">قوة إضاءة الفلاش</string>
+    <string name="flash_notification_torch_strength_label">%1$d%%</string>
+    <string name="flash_notification_torch_strength_summary_level">%1$d%% (المستوى العتادي %2$d من %3$d)</string>
+    <string name="flash_notification_torch_strength_summary_fixed">%1$d%% • سطوع قياسي حسب عتاد هذا الجهاز</string>
+    <string name="flash_notification_torch_strength_summary_no_torch">%1$d%% • فلاش الكاميرا غير متوفر على هذا الجهاز</string>
+
+    <string name="flash_notification_call_alarm_speed_title">سرعة وميض المكالمات والمنبّهات</string>
+    <string name="flash_notification_call_alarm_speed_label">%1$.2f×</string>
+    <string name="flash_notification_call_alarm_speed_summary">%1$.2f× • %2$s (%3$d مللي ثانية تشغيل / %4$d مللي ثانية إيقاف)</string>
+    <string name="flash_notification_call_alarm_speed_rapid">فائق السرعة</string>
+
+    <string name="flash_notification_preview_notification_title">معاينة وميض الإشعارات</string>
+    <string name="flash_notification_preview_call_alarm_title">معاينة وميض المكالمات والمنبّهات</string>
+    <string name="flash_notification_custom_values_title">إدخال قيم مخصصة دقيقة</string>
+    <string name="flash_notification_custom_values_summary">اكتب أرقامًا مخصصة دقيقة لعدد الومضات والتردد والمدد وقوة الفلاش وسرعة المكالمات والمنبّهات</string>
+    <string name="flash_notification_custom_values_dialog_title">قيم الوميض المخصصة</string>
+    <string name="flash_notification_custom_values_pulse_hint">عدد ومضات الفلاش (1–20)</string>
+    <string name="flash_notification_custom_values_freq_hint">تردد الوميض (0.25–10.00 ومضة/ثانية)</string>
+    <string name="flash_notification_custom_values_on_hint">مدة التشغيل (50–2000 مللي ثانية)</string>
+    <string name="flash_notification_custom_values_off_hint">مدة الإيقاف (50–2000 مللي ثانية)</string>
+    <string name="flash_notification_custom_values_strength_hint">قوة الفلاش (1–100%)</string>
+    <string name="flash_notification_custom_values_call_alarm_hint">سرعة المكالمات والمنبّهات (25–500%)</string>
+    <string name="flash_notification_custom_values_apply">تطبيق</string>
+    <string name="flash_notification_custom_values_applied">تم تطبيق قيم الوميض المخصصة</string>
+    <string name="flash_notification_reset_title">إعادة الضبط للافتراضي</string>
+    <string name="flash_notification_reset_summary">استعادة الإعدادات الافتراضية لعدد الومضات والسرعة والمدد والقوة</string>
+    <string name="flash_notification_reset_done">تمت إعادة ضبط تخصيص إشعارات الوميض للافتراضي</string>
+    <string name="flash_notification_customization_footer">تُطبَّق التغييرات فورًا على الإشعارات والمكالمات والمنبّهات. تستخدم قوة الفلاش التحكم متعدد المستويات على الأجهزة الداعمة وتعمل تلقائيًا بالسطوع القياسي على الأجهزة ذات المستوى الثابت. يُرجى الحذر عند استخدام السرعات العالية لمن يعانون حساسية الضوء.</string>
+    <string name="flash_notification_slider_decrease_desc">تقليل القيمة</string>
+    <string name="flash_notification_slider_increase_desc">زيادة القيمة</string>
 </resources>

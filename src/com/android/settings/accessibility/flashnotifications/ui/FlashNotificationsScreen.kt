@@ -88,6 +88,7 @@ open class FlashNotificationsScreen :
                 {
                     +CameraFlashSwitchPreference()
                     +ScreenFlashSwitchPreference()
+                    +FlashNotificationCustomizationPreference()
                 }
             +FlashNotificationsPreviewPreference()
             +FlashNotificationsFooterPreference()
