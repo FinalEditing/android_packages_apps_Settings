@@ -46,6 +46,7 @@ import java.util.Objects;
 /** A slider preference that directly controls an audio stream volume (no dialog) **/
 public class VolumeSliderPreference extends RestrictedSliderPreference {
     private static final String TAG = "VolumeSliderPreference";
+    private static final String ACTION_MAX_CHANGED = "android.media.ACTION_MAX_CHANGED";
 
     private final InteractionJankMonitor mJankMonitor = InteractionJankMonitor.getInstance();
 
@@ -77,7 +78,7 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
             if (mReceiverRegistered) {
                 return;
             }
-            final IntentFilter filter = new IntentFilter(AudioManager.ACTION_MAX_CHANGED);
+            final IntentFilter filter = new IntentFilter(ACTION_MAX_CHANGED);
             context.registerReceiver(this, filter, Context.RECEIVER_NOT_EXPORTED);
             mReceiverRegistered = true;
         }
