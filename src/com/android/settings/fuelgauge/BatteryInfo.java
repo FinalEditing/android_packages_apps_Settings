@@ -44,6 +44,8 @@ import com.android.settingslib.fuelgauge.EstimateKt;
 import com.android.settingslib.utils.PowerUtil;
 import com.android.settingslib.utils.StringUtil;
 
+import lineageos.health.HealthInterface;
+
 public class BatteryInfo {
     private static final String TAG = "BatteryInfo";
 
@@ -54,6 +56,7 @@ public class BatteryInfo {
     public int pluggedStatus;
     public boolean discharging = true;
     public boolean isBatteryDefender = false;
+    public boolean isBypassCharging = false;
     public boolean isLongLife = false;
     public boolean isFastCharging;
     public long remainingTimeUs = 0;
@@ -327,6 +330,19 @@ public class BatteryInfo {
                             .getPowerUsageFeatureProvider()
                             .isBatteryDefend(info);
         }
+        if (info.pluggedStatus != 0) {
+            final boolean serviceBypass = Settings.Global.getInt(
+                    context.getContentResolver(),
+                    BypassChargingPreferenceController.BYPASS_CHARGING_ACTIVE_SETTING, 0) != 0;
+            boolean manualBypass = false;
+            try {
+                final HealthInterface health = HealthInterface.getInstance(context);
+                manualBypass = health != null && health.isBypassChargingEnabled();
+            } catch (RuntimeException ignored) {
+                // Lineage Health service not available on this device/kernel.
+            }
+            info.isBypassCharging = serviceBypass || manualBypass;
+        }
         Log.d(
                 TAG,
                 "chargingPolicy = "
@@ -335,7 +351,7 @@ public class BatteryInfo {
                         + info.pluggedStatus
                         + ", batteryStatus = "
                         + info.batteryStatus);
-        if (!isPluggedIn(context, info.mCharging, chargingPolicy)) {
+        if (!info.isBypassCharging && !isPluggedIn(context, info.mCharging, chargingPolicy)) {
             updateBatteryInfoDischarging(context, shortString, estimate, info);
         } else {
             updateBatteryInfoCharging(
@@ -399,6 +415,13 @@ public class BatteryInfo {
                         BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
         info.discharging = false;
         info.suggestionLabel = null;
+        if (info.isBypassCharging) {
+            info.remainingLabel = null;
+            info.chargeLabel = context.getString(
+                    com.android.settings.R.string.battery_header_bypass_charging_summary,
+                    info.batteryPercentString);
+            return;
+        }
         int dockDefenderMode = BatteryUtils.getCurrentDockDefenderMode(context, info);
         if ((info.isBatteryDefender
                         && status != BatteryManager.BATTERY_STATUS_FULL

@@ -42,6 +42,7 @@ import com.android.settings.fuelgauge.BatteryHeaderTextPreferenceController;
 import com.android.settings.fuelgauge.BatteryInfo;
 import com.android.settings.fuelgauge.BatterySettingsFeatureProvider;
 import com.android.settings.fuelgauge.BatteryUtils;
+import com.android.settings.fuelgauge.BypassChargingPreferenceController;
 import com.android.settings.fuelgauge.PowerUsageFeatureProvider;
 import com.android.settings.fuelgauge.batterytip.BatteryTipLoader;
 import com.android.settings.fuelgauge.batterytip.BatteryTipPreferenceController;
@@ -148,6 +149,12 @@ public class PowerUsageSummary extends PowerUsageBase
         getContentResolver()
                 .registerContentObserver(
                         Global.getUriFor(KEY_WIRELESS_INCOMPATIBLE_CHARGING_STATE),
+                        false,
+                        mSettingsObserver);
+        getContentResolver()
+                .registerContentObserver(
+                        Global.getUriFor(
+                                BypassChargingPreferenceController.BYPASS_CHARGING_ACTIVE_SETTING),
                         false,
                         mSettingsObserver);
         final Uri batteryStatusUri = mBatterySettingsFeatureProvider.getBatteryStatusUri();

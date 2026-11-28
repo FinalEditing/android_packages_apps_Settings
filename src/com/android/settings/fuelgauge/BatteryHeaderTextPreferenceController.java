@@ -80,6 +80,9 @@ public class BatteryHeaderTextPreferenceController extends BasePreferenceControl
         if (batteryStatusLabel != null) {
             return batteryStatusLabel;
         }
+        if (info.isBypassCharging) {
+            return mContext.getString(R.string.battery_header_bypass_charging_active);
+        }
         if (Utils.containsIncompatibleChargers(mContext, TAG)) {
             return mContext.getString(
                     com.android.settingslib.R.string.battery_info_status_not_charging);
@@ -157,6 +160,8 @@ public class BatteryHeaderTextPreferenceController extends BasePreferenceControl
     public void updateHeaderPreference(@NonNull BatteryInfo info) {
         if (mBatteryHeaderTextPreference != null
                 && !mBatteryStatusFeatureProvider.triggerBatteryStatusUpdate(this, info)) {
+            mBatteryHeaderTextPreference.setIconRes(
+                    info.isBypassCharging ? R.drawable.ic_battery_status_protected_24dp : 0);
             mBatteryHeaderTextPreference.setText(generateLabel(info));
         }
     }
@@ -168,6 +173,9 @@ public class BatteryHeaderTextPreferenceController extends BasePreferenceControl
             return;
         }
 
+        mBatteryHeaderTextPreference.setIconRes(
+                info != null && info.isBypassCharging
+                        ? R.drawable.ic_battery_status_protected_24dp : 0);
         final CharSequence summary = label != null ? label : generateLabel(info);
         mBatteryHeaderTextPreference.setText(summary);
         Log.d(TAG, "updateBatteryStatus: " + label + " summary: " + summary);
