@@ -41,6 +41,13 @@
             android:persistent="false"
             android:title="@string/screen_flash_notification_title"
             settings:controller="com.android.settings.accessibility.ScreenFlashNotificationPreferenceController" />
+        <Preference
+            android:fragment="com.android.settings.accessibility.FlashNotificationCustomizationFragment"
+            android:key="flash_notification_customization_preference"
+            android:persistent="false"
+            android:title="@string/flash_notification_customization_title"
+            settings:keywords="@string/flash_notification_customization_keywords"
+            settings:controller="com.android.settings.accessibility.FlashNotificationCustomizationPreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.ButtonPreference

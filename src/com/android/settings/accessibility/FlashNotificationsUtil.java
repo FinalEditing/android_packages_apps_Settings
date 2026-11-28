@@ -48,6 +48,7 @@ public class FlashNotificationsUtil {
 
     public static final int TYPE_SHORT_PREVIEW = 0;
     public static final int TYPE_LONG_PREVIEW = 1;
+    public static final int TYPE_SEQUENCE_PREVIEW = 2;
 
     public static final int DEFAULT_SCREEN_FLASH_COLOR =
             ScreenFlashNotificationColor.YELLOW.mColorInt;

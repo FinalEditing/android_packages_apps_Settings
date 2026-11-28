@@ -1825,4 +1825,23 @@
         <item>Quick settings</item>
         <item>Lockscreen</item>
     </string-array>
+
+    <!-- Flash Notification Customization speed presets -->
+    <string-array name="flash_notification_speed_entries">
+        <item>@string/flash_notification_speed_very_slow</item>
+        <item>@string/flash_notification_speed_slow</item>
+        <item>@string/flash_notification_speed_normal</item>
+        <item>@string/flash_notification_speed_fast</item>
+        <item>@string/flash_notification_speed_very_fast</item>
+        <item>@string/flash_notification_speed_custom</item>
+    </string-array>
+
+    <string-array name="flash_notification_speed_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
 </resources>

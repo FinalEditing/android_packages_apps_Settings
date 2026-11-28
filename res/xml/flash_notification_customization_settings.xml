@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The Android Open Source Project
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="flash_notification_customization_screen"
+    android:title="@string/flash_notification_customization_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="flash_notification_customization_intro"
+        android:title="@string/flash_notification_customization_intro"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="flash_notification_pattern_category"
+        android:title="@string/flash_notification_customization_category_pattern">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_pulse_count"
+            android:persistent="false"
+            android:title="@string/flash_notification_pulse_count_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationPulseCountController" />
+
+        <ListPreference
+            android:key="flash_notification_speed_preset"
+            android:persistent="false"
+            android:title="@string/flash_notification_speed_title"
+            android:entries="@array/flash_notification_speed_entries"
+            android:entryValues="@array/flash_notification_speed_values"
+            settings:controller="com.android.settings.accessibility.FlashNotificationSpeedController" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_frequency"
+            android:persistent="false"
+            android:title="@string/flash_notification_frequency_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationFrequencyController" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_on_duration_ms"
+            android:persistent="false"
+            android:title="@string/flash_notification_on_duration_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationOnDurationController" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_off_duration_ms"
+            android:persistent="false"
+            android:title="@string/flash_notification_off_duration_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationOffDurationController" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="flash_notification_strength_category"
+        android:title="@string/flash_notification_customization_category_strength">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_torch_strength"
+            android:persistent="false"
+            android:title="@string/flash_notification_torch_strength_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationTorchStrengthController" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="flash_notification_calls_alarms_category"
+        android:title="@string/flash_notification_customization_category_calls_alarms">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="flash_notification_call_alarm_speed"
+            android:persistent="false"
+            android:title="@string/flash_notification_call_alarm_speed_title"
+            settings:iconStart="@drawable/ic_remove_24dp"
+            settings:iconStartContentDescription="@string/flash_notification_slider_decrease_desc"
+            settings:iconEnd="@drawable/ic_add_24dp"
+            settings:iconEndContentDescription="@string/flash_notification_slider_increase_desc"
+            settings:controller="com.android.settings.accessibility.FlashNotificationCallAlarmSpeedController" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="flash_notification_actions_category"
+        android:title="@string/flash_notification_customization_category_actions">
+
+        <com.android.settingslib.widget.ButtonPreference
+            android:key="flash_notification_preview_notification"
+            android:persistent="false"
+            android:title="@string/flash_notification_preview_notification_title"
+            settings:buttonPreferenceSize="normal"
+            settings:buttonPreferenceType="filled"
+            settings:searchable="false"
+            settings:controller="com.android.settings.accessibility.FlashNotificationPreviewActionController" />
+
+        <com.android.settingslib.widget.ButtonPreference
+            android:key="flash_notification_preview_call_alarm"
+            android:persistent="false"
+            android:title="@string/flash_notification_preview_call_alarm_title"
+            settings:buttonPreferenceSize="normal"
+            settings:buttonPreferenceType="tonal"
+            settings:searchable="false"
+            settings:controller="com.android.settings.accessibility.FlashNotificationPreviewCallAlarmController" />
+
+        <Preference
+            android:key="flash_notification_custom_values"
+            android:persistent="false"
+            android:title="@string/flash_notification_custom_values_title"
+            android:summary="@string/flash_notification_custom_values_summary"
+            settings:searchable="false"
+            settings:controller="com.android.settings.accessibility.FlashNotificationCustomValuesController" />
+
+        <Preference
+            android:key="flash_notification_reset_defaults"
+            android:persistent="false"
+            android:icon="@drawable/ic_restore"
+            android:title="@string/flash_notification_reset_title"
+            android:summary="@string/flash_notification_reset_summary"
+            settings:searchable="false"
+            settings:controller="com.android.settings.accessibility.FlashNotificationResetController" />
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="flash_notification_customization_footer"
+        android:title="@string/flash_notification_customization_footer"
+        android:selectable="false"
+        settings:searchable="false" />
+</PreferenceScreen>

@@ -216,6 +216,7 @@
     <string name="flash_notifications_illustration_purpose" translatable="false">flash_notifications_illustration</string>
     <string name="flash_notifications_intro_purpose" translatable="false">flash_notifications_intro</string>
     <string name="flash_notifications_preview_purpose" translatable="false">flash_notifications_preview</string>
+    <string name="flash_notification_customization_purpose" translatable="false">Opens detailed customization controls for flash notification pulse count, speed, frequency, durations, flashlight strength, and call/alarm cadence</string>
     <string name="screen_flash_notification_purpose" translatable="false">Whether the screen flashes for notifications or alarms</string>
     <!-- Gestures screen begin -->
     <string name="gesture_settings_screen_purpose" translatable="false">Provides a centralized menu for users to manage gesture-based shortcuts and device interactions, such as back-of-phone taps, power button shortcuts, and motion-activated features like flip-to-shhh.</string>
