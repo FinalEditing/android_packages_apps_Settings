@@ -42,6 +42,7 @@ import com.android.settings.fuelgauge.BatteryHeaderTextPreferenceController;
 import com.android.settings.fuelgauge.BatteryInfo;
 import com.android.settings.fuelgauge.BatterySettingsFeatureProvider;
 import com.android.settings.fuelgauge.BatteryUtils;
+import com.android.settings.fuelgauge.BypassChargingPreferenceController;
 import com.android.settings.fuelgauge.PowerUsageFeatureProvider;
 import com.android.settings.fuelgauge.batterytip.BatteryTipLoader;
 import com.android.settings.fuelgauge.batterytip.BatteryTipPreferenceController;
@@ -49,6 +50,8 @@ import com.android.settings.fuelgauge.batterytip.tips.BatteryTip;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
+
+import lineageos.providers.LineageSettings;
 
 import java.util.List;
 
@@ -148,6 +151,18 @@ public class PowerUsageSummary extends PowerUsageBase
         getContentResolver()
                 .registerContentObserver(
                         Global.getUriFor(KEY_WIRELESS_INCOMPATIBLE_CHARGING_STATE),
+                        false,
+                        mSettingsObserver);
+        getContentResolver()
+                .registerContentObserver(
+                        Global.getUriFor(
+                                BypassChargingPreferenceController.BYPASS_CHARGING_ACTIVE_SETTING),
+                        false,
+                        mSettingsObserver);
+        getContentResolver()
+                .registerContentObserver(
+                        LineageSettings.System.getUriFor(
+                                LineageSettings.System.CHARGING_CONTROL_BYPASS_ENABLED),
                         false,
                         mSettingsObserver);
         final Uri batteryStatusUri = mBatterySettingsFeatureProvider.getBatteryStatusUri();

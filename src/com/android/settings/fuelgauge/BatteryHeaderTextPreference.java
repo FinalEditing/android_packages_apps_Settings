@@ -17,11 +17,14 @@
 package com.android.settings.fuelgauge;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
@@ -37,6 +40,7 @@ public class BatteryHeaderTextPreference extends Preference implements GroupSect
 
     @Nullable private CharSequence mText;
     @Nullable private CharSequence mContentDescription;
+    @DrawableRes private int mIconRes;
 
     public BatteryHeaderTextPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -51,11 +55,35 @@ public class BatteryHeaderTextPreference extends Preference implements GroupSect
         if (!TextUtils.isEmpty(mContentDescription)) {
             textView.setContentDescription(mContentDescription);
         }
+        if (mIconRes != 0) {
+            final Drawable icon = getContext().getDrawable(mIconRes);
+            if (icon != null) {
+                final int sizePx = Math.round(TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_DIP, 18f,
+                        getContext().getResources().getDisplayMetrics()));
+                final int padPx = Math.round(TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_DIP, 6f,
+                        getContext().getResources().getDisplayMetrics()));
+                icon.setBounds(0, 0, sizePx, sizePx);
+                textView.setCompoundDrawablesRelative(icon, null, null, null);
+                textView.setCompoundDrawablePadding(padPx);
+            }
+        } else {
+            textView.setCompoundDrawablesRelative(null, null, null, null);
+            textView.setCompoundDrawablePadding(0);
+        }
     }
 
     void setText(@Nullable CharSequence text) {
         mText = text;
         notifyChanged();
+    }
+
+    void setIconRes(@DrawableRes int iconRes) {
+        if (mIconRes != iconRes) {
+            mIconRes = iconRes;
+            notifyChanged();
+        }
     }
 
     void setContentDescription(@Nullable CharSequence contentDescription) {

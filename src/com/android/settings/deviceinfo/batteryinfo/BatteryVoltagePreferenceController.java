@@ -55,6 +55,12 @@ public class BatteryVoltagePreferenceController extends BaseBatteryTelemetryCont
         } else {
             statusRes = R.string.battery_voltage_normal;
         }
+        if (snapshot.voltageAvgUv > 0) {
+            final String formattedAvg = String.format(
+                    Locale.getDefault(), "%.3f V", snapshot.voltageAvgUv / 1_000_000.0);
+            return mContext.getString(R.string.battery_voltage_with_avg_summary,
+                    mContext.getString(statusRes), formattedVoltage, formattedAvg);
+        }
         return mContext.getString(R.string.battery_voltage_summary,
                 mContext.getString(statusRes), formattedVoltage);
     }

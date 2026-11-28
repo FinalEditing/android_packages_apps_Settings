@@ -21,11 +21,12 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.android.settings.R;
 import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
 import java.util.Locale;
 
-/** Displays live battery internal resistance (ESR) in milliohms when supported by the kernel. */
+/** Displays live battery internal resistance (ESR) and nominal ESR in milliohms. */
 public class BatteryResistancePreferenceController extends BaseBatteryTelemetryController {
 
     public BatteryResistancePreferenceController(Context context, String preferenceKey) {
@@ -42,6 +43,10 @@ public class BatteryResistancePreferenceController extends BaseBatteryTelemetryC
     protected CharSequence formatSummary(@NonNull BatteryTelemetrySnapshot snapshot) {
         if (snapshot.resistanceMohm <= 0) {
             return null;
+        }
+        if (snapshot.esrNominalMohm > 0) {
+            return mContext.getString(R.string.battery_info_resistance_with_nominal_summary,
+                    snapshot.resistanceMohm, snapshot.esrNominalMohm);
         }
         return String.format(Locale.getDefault(), "%d mΩ", snapshot.resistanceMohm);
     }
