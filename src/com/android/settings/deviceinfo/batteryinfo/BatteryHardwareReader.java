@@ -65,6 +65,9 @@ public final class BatteryHardwareReader {
     private static final String[] PREFERRED_CP_NAMES = {
             "charge_pump_master", "cp_master", "charge_pump", "cp_slave", "parallel"
     };
+    private static final String[] PREFERRED_VERIFY_NAMES = {
+            "batt_verify", "xiaomi_verify", "battery_verify"
+    };
 
     private static volatile BatteryHardwareReader sInstance;
 
@@ -75,6 +78,7 @@ public final class BatteryHardwareReader {
     private List<File> mBmsDirs = Collections.emptyList();
     private List<File> mUsbDirs = Collections.emptyList();
     private List<File> mCpDirs = Collections.emptyList();
+    private List<File> mVerifyDirs = Collections.emptyList();
     private boolean mDiscovered = false;
 
     /**
@@ -184,7 +188,9 @@ public final class BatteryHardwareReader {
             }
         }
 
-        // 5. Voltage (uV), OCV (uV), Min/Max voltage range (uV)
+        final int rawCapacityTenthsPct = readRawCapacityTenthsPct(level);
+
+        // 5. Voltage (uV), Avg Voltage (uV), VPH_PWR (uV), OCV (uV), Min/Max range (uV)
         long voltageUv = normalizeVoltageUv(readLongFromDirs(mBatteryDirs, "voltage_now"));
         if (voltageUv <= 0) {
             voltageUv = normalizeVoltageUv(readLongFromDirs(mBmsDirs, "voltage_now"));
@@ -194,6 +200,19 @@ public final class BatteryHardwareReader {
             if (mv > 0) {
                 voltageUv = mv * 1000L;
             }
+        }
+
+        long voltageAvgUv = normalizeVoltageUv(readLongFromDirs(mBmsDirs, "voltage_avg"));
+        if (voltageAvgUv <= 0) {
+            voltageAvgUv = normalizeVoltageUv(readLongFromDirs(mBatteryDirs, "voltage_avg"));
+        }
+
+        long voltageVphUv = normalizeVoltageUv(readLongFromDirs(mUsbDirs, "voltage_vph"));
+        if (voltageVphUv <= 0) {
+            voltageVphUv = normalizeVoltageUv(readLongFromDirs(mBatteryDirs, "voltage_vph"));
+        }
+        if (voltageVphUv <= 0) {
+            voltageVphUv = normalizeVoltageUv(readLongFromDirs(mBmsDirs, "voltage_vph"));
         }
 
         long voltageOcvUv = normalizeVoltageUv(readLongFromDirs(mBmsDirs, "voltage_ocv"));
@@ -300,10 +319,15 @@ public final class BatteryHardwareReader {
                     readIntFromDirs(mCpDirs, "die_temp", "temp"));
         }
 
-        // 10. USB / Adapter input telemetry (VBUS, USBIN, Input Power, Protocol, Stage)
+        // 10. USB / Adapter input telemetry (VBUS, USBIN, Input Power, System Draw, PD, Type-C)
         long usbVoltageUv = INVALID_LONG;
         long usbCurrentNowUa = INVALID_LONG;
         long usbPowerUw = INVALID_LONG;
+        long systemPowerDrawUw = INVALID_LONG;
+        int pdActive = 0;
+        long pdVoltageMinUv = INVALID_LONG;
+        long pdVoltageMaxUv = INVALID_LONG;
+        long pdCurrentMaxUa = INVALID_LONG;
         if (isPowerConnected) {
             usbVoltageUv = normalizeVoltageUv(readLongFromDirs(mUsbDirs, "voltage_now"));
             long rawUsbIn = readLongFromDirs(mUsbDirs, "input_current_now", "current_now");
@@ -318,10 +342,86 @@ public final class BatteryHardwareReader {
             if (usbVoltageUv > 0 && usbCurrentNowUa >= 0) {
                 usbPowerUw = (usbVoltageUv * usbCurrentNowUa) / 1_000_000L;
             }
+            if (usbPowerUw > 0) {
+                if (bypassActive) {
+                    systemPowerDrawUw = usbPowerUw;
+                } else if (batteryPowerUw != INVALID_LONG) {
+                    long battInUw = Math.max(0L, batteryPowerUw);
+                    if (usbPowerUw > battInUw) {
+                        systemPowerDrawUw = usbPowerUw - battInUw;
+                    }
+                }
+            }
+
+            int rawPdActive = readIntFromDirs(mUsbDirs, "pd_active");
+            if (rawPdActive > 0) {
+                pdActive = rawPdActive;
+                pdVoltageMinUv = normalizeVoltageUv(readLongFromDirs(mUsbDirs, "pd_voltage_min"));
+                pdVoltageMaxUv = normalizeVoltageUv(readLongFromDirs(mUsbDirs, "pd_voltage_max"));
+                pdCurrentMaxUa = scaleCurrentUa(readLongFromDirs(mUsbDirs, "pd_current_max"));
+            }
         }
 
         final String chargeType = readStringFromDirs(mBatteryDirs, "charge_type");
         final String powerSourceLabel = detectPowerSourceProtocol(isPowerConnected, intentPlugged);
+
+        final String typecMode = cleanHardwareLabel(readStringFromDirs(mUsbDirs, "typec_mode"));
+        final int typecCcOrientation = readIntFromDirs(mUsbDirs, "typec_cc_orientation");
+        final String connectorHealth = cleanHardwareLabel(
+                readStringFromDirs(mUsbDirs, "connector_health"));
+        final int moistureDetected = readIntFromDirs(mUsbDirs, "moisture_detected");
+
+        // 10b. Hardware BMS Time-To-Full / Time-To-Empty (seconds)
+        long timeToFullSec = INVALID_LONG;
+        long timeToEmptySec = INVALID_LONG;
+        if (isPowerConnected && !bypassActive && status == BatteryManager.BATTERY_STATUS_CHARGING) {
+            long rawTtf = readLongFromDirs(mBmsDirs, "time_to_full_now", "time_to_full_avg");
+            if (rawTtf <= 0) {
+                rawTtf = readLongFromDirs(mBatteryDirs, "time_to_full_now", "time_to_full_avg");
+            }
+            if (rawTtf > 0 && rawTtf < 604_800L) {
+                timeToFullSec = rawTtf;
+            } else if (bm != null) {
+                long computedMs = bm.computeChargeTimeRemaining();
+                if (computedMs > 0) {
+                    long sec = computedMs / 1000L;
+                    if (sec > 0 && sec < 604_800L) {
+                        timeToFullSec = sec;
+                    }
+                }
+            }
+        } else if (!isPowerConnected) {
+            long rawTte = readLongFromDirs(mBmsDirs, "time_to_empty_avg", "time_to_empty_now");
+            if (rawTte <= 0) {
+                rawTte = readLongFromDirs(mBatteryDirs, "time_to_empty_avg", "time_to_empty_now");
+            }
+            if (rawTte > 0 && rawTte < 2_592_000L) {
+                timeToEmptySec = rawTte;
+            }
+        }
+
+        // 10c. Thermal throttling, IC die/skin health, and charging protection flags
+        final int systemTempLevel = readIntFromDirs(mBatteryDirs,
+                "system_temp_level", "charge_control_limit");
+        final int systemTempLevelMax = readIntFromDirs(mBatteryDirs,
+                "system_temp_level_max", "charge_control_limit_max");
+        final String dieHealth = cleanHardwareLabel(readStringFromDirs(mBatteryDirs, "die_health"));
+        String skinHealth = cleanHardwareLabel(readStringFromDirs(mBatteryDirs, "skin_health"));
+        if (TextUtils.isEmpty(skinHealth)) {
+            skinHealth = cleanHardwareLabel(readStringFromDirs(mUsbDirs, "skin_health"));
+        }
+
+        final int swJeitaEnabled = readIntFromDirs(mBatteryDirs, "sw_jeita_enabled");
+        final int stepChargingEnabled = readIntFromDirs(mBatteryDirs, "step_charging_enabled");
+        int fastchargeMode = readIntFromDirs(mUsbDirs, "fastcharge_mode");
+        if (fastchargeMode == INVALID_INT) {
+            fastchargeMode = readIntFromDirs(mBmsDirs, "fastcharge_mode");
+        }
+        if (fastchargeMode == INVALID_INT) {
+            fastchargeMode = readIntFromDirs(mBatteryDirs, "fastcharge_mode");
+        }
+        final long chargeTermCurrentUa = normalizeTerminationCurrentUa(
+                readLongFromDirs(mBatteryDirs, "charge_term_current"));
 
         // 11. Health, Capacities (real hardware ONLY), SoH, Cycle Count, ESR
         final String rawHealthText = readStringFromDirs(mBatteryDirs, "health");
@@ -395,6 +495,27 @@ public final class BatteryHardwareReader {
                     readLongFromDirs(mBatteryDirs, "esr_actual", "resistance_now", "resistance"));
         }
 
+        int esrNominalMohm = normalizeResistanceMohm(readLongFromDirs(mBmsDirs, "esr_nominal"));
+        if (esrNominalMohm <= 0) {
+            esrNominalMohm = normalizeResistanceMohm(readLongFromDirs(mBatteryDirs, "esr_nominal"));
+        }
+
+        int batteryAgeLevel = readIntFromDirs(mBmsDirs, "batt_age_level");
+        if (batteryAgeLevel < 0) {
+            batteryAgeLevel = readIntFromDirs(mBatteryDirs, "batt_age_level");
+        }
+        if (batteryAgeLevel < 0) {
+            batteryAgeLevel = INVALID_INT;
+        }
+
+        int batteryAuthentic = readIntFromDirs(mVerifyDirs, "authentic");
+        if (batteryAuthentic == INVALID_INT) {
+            batteryAuthentic = readIntFromDirs(mBatteryDirs, "authentic");
+        }
+        if (batteryAuthentic == INVALID_INT) {
+            batteryAuthentic = readIntFromDirs(mBmsDirs, "authentic");
+        }
+
         // 12. Hardware specifications (technology, cell profile/model)
         String technology = readStringFromDirs(mBatteryDirs, "technology");
         if (TextUtils.isEmpty(technology) && batteryIntent != null) {
@@ -425,14 +546,20 @@ public final class BatteryHardwareReader {
                 bypassActive,
                 isInputSuspended,
                 level,
+                rawCapacityTenthsPct,
                 chargeCounterUah,
                 voltageUv,
+                voltageAvgUv,
+                voltageVphUv,
                 voltageOcvUv,
                 voltageMinUv,
                 voltageMaxUv,
                 currentNowUa,
                 currentAvgUa,
                 batteryPowerUw,
+                systemPowerDrawUw,
+                timeToFullSec,
+                timeToEmptySec,
                 temperatureTenthsC,
                 chargerTempTenthsC,
                 usbVoltageUv,
@@ -443,6 +570,22 @@ public final class BatteryHardwareReader {
                 chargeCurrentMaxUa,
                 chargeType,
                 powerSourceLabel,
+                pdActive,
+                pdVoltageMinUv,
+                pdVoltageMaxUv,
+                pdCurrentMaxUa,
+                typecMode,
+                typecCcOrientation,
+                connectorHealth,
+                moistureDetected,
+                systemTempLevel,
+                systemTempLevelMax,
+                dieHealth,
+                skinHealth,
+                swJeitaEnabled,
+                stepChargingEnabled,
+                fastchargeMode,
+                chargeTermCurrentUa,
                 health,
                 rawHealthText,
                 sohPercent,
@@ -450,6 +593,9 @@ public final class BatteryHardwareReader {
                 fullCapacityUah,
                 cycleCount,
                 resistanceMohm,
+                esrNominalMohm,
+                batteryAgeLevel,
+                batteryAuthentic,
                 technology,
                 batteryModel
         );
@@ -469,6 +615,7 @@ public final class BatteryHardwareReader {
             final Set<File> bmsSet = new LinkedHashSet<>();
             final Set<File> usbSet = new LinkedHashSet<>();
             final Set<File> cpSet = new LinkedHashSet<>();
+            final Set<File> verifySet = new LinkedHashSet<>();
 
             final File root = new File(POWER_SUPPLY_ROOT);
             // Add well-known preferred names first so ordering is deterministic
@@ -476,6 +623,7 @@ public final class BatteryHardwareReader {
             addIfDir(root, PREFERRED_BMS_NAMES, bmsSet);
             addIfDir(root, PREFERRED_USB_NAMES, usbSet);
             addIfDir(root, PREFERRED_CP_NAMES, cpSet);
+            addIfDir(root, PREFERRED_VERIFY_NAMES, verifySet);
 
             // Dynamically classify any other power_supply directories exposed by third-party kernels
             final File[] entries = root.listFiles();
@@ -516,6 +664,7 @@ public final class BatteryHardwareReader {
             mBmsDirs = Collections.unmodifiableList(new ArrayList<>(bmsSet));
             mUsbDirs = Collections.unmodifiableList(new ArrayList<>(usbSet));
             mCpDirs = Collections.unmodifiableList(new ArrayList<>(cpSet));
+            mVerifyDirs = Collections.unmodifiableList(new ArrayList<>(verifySet));
 
             // On QTI QG/FG kernels exposing a BMS power_supply, current_now is negative when
             // charging and positive when discharging. Live calibration will confirm or override.
@@ -773,6 +922,38 @@ public final class BatteryHardwareReader {
         return tenthsC >= -400 && tenthsC <= 1500;
     }
 
+    private int readRawCapacityTenthsPct(int reportedLevel) {
+        int raw = readIntFromDirs(mBmsDirs, "soc_decimal", "capacity_raw");
+        if (raw == INVALID_INT) {
+            raw = readIntFromDirs(mBatteryDirs, "soc_decimal", "capacity_raw");
+        }
+        if (raw <= 0 || raw == INVALID_INT) {
+            return INVALID_INT;
+        }
+        // QPNP QG soc_decimal / sys_soc reports 0..10000 (hundredths of a percent).
+        if (raw > 100 && raw <= 10_000) {
+            int tenths = (int) Math.round(raw / 10.0);
+            if (reportedLevel < 0 || Math.abs((tenths / 10.0) - reportedLevel) <= 15.0) {
+                return Math.min(tenths, 1000);
+            }
+            // Some kernels report 0..1000 (tenths of a percent) directly.
+            if (raw <= 1000 && Math.abs((raw / 10.0) - reportedLevel) <= 15.0) {
+                return raw;
+            }
+        }
+        return INVALID_INT;
+    }
+
+    private static long normalizeTerminationCurrentUa(long raw) {
+        if (raw == INVALID_LONG || raw == 0) {
+            return INVALID_LONG;
+        }
+        long abs = Math.abs(raw);
+        // SMB5 charge_term_current can be reported in mA (e.g. 150) or uA (e.g. 150000).
+        long ua = abs < 5_000L ? abs * 1000L : abs;
+        return (ua > 0 && ua <= 2_000_000L) ? ua : INVALID_LONG;
+    }
+
     private static int normalizeResistanceMohm(long raw) {
         if (raw <= 0 || raw == INVALID_LONG) {
             return INVALID_INT;
@@ -894,9 +1075,13 @@ public final class BatteryHardwareReader {
         public final boolean inputSuspended;
 
         public final int level;
+        /** Raw fuel-gauge SOC in tenths of percent (e.g. 846 = 84.6%), or INVALID_INT. */
+        public final int rawCapacityTenthsPct;
         public final long chargeCounterUah;
 
         public final long voltageUv;
+        public final long voltageAvgUv;
+        public final long voltageVphUv;
         public final long voltageOcvUv;
         public final long voltageMinUv;
         public final long voltageMaxUv;
@@ -907,6 +1092,13 @@ public final class BatteryHardwareReader {
         public final long currentAvgUa;
         /** Signed live battery power in microwatts: (+) charging, (-) discharging. */
         public final long batteryPowerUw;
+        /** Live system power draw from charger in microwatts (or INVALID_LONG when unplugged). */
+        public final long systemPowerDrawUw;
+
+        /** Hardware BMS estimated time to full in seconds, or INVALID_LONG. */
+        public final long timeToFullSec;
+        /** Hardware BMS estimated time to empty in seconds, or INVALID_LONG. */
+        public final long timeToEmptySec;
 
         public final int temperatureTenthsC;
         public final int chargerTempTenthsC;
@@ -920,6 +1112,26 @@ public final class BatteryHardwareReader {
         @Nullable public final String chargeType;
         @Nullable public final String powerSourceLabel;
 
+        public final int pdActive;
+        public final long pdVoltageMinUv;
+        public final long pdVoltageMaxUv;
+        public final long pdCurrentMaxUa;
+
+        @Nullable public final String typecMode;
+        public final int typecCcOrientation;
+        @Nullable public final String connectorHealth;
+        public final int moistureDetected;
+
+        public final int systemTempLevel;
+        public final int systemTempLevelMax;
+        @Nullable public final String dieHealth;
+        @Nullable public final String skinHealth;
+
+        public final int swJeitaEnabled;
+        public final int stepChargingEnabled;
+        public final int fastchargeMode;
+        public final long chargeTermCurrentUa;
+
         public final int health;
         @Nullable public final String rawHealthText;
         public final int sohPercent;
@@ -927,6 +1139,9 @@ public final class BatteryHardwareReader {
         public final long fullCapacityUah;
         public final int cycleCount;
         public final int resistanceMohm;
+        public final int esrNominalMohm;
+        public final int batteryAgeLevel;
+        public final int batteryAuthentic;
 
         @Nullable public final String technology;
         @Nullable public final String batteryModel;
@@ -940,14 +1155,20 @@ public final class BatteryHardwareReader {
                 boolean bypassActive,
                 boolean inputSuspended,
                 int level,
+                int rawCapacityTenthsPct,
                 long chargeCounterUah,
                 long voltageUv,
+                long voltageAvgUv,
+                long voltageVphUv,
                 long voltageOcvUv,
                 long voltageMinUv,
                 long voltageMaxUv,
                 long currentNowUa,
                 long currentAvgUa,
                 long batteryPowerUw,
+                long systemPowerDrawUw,
+                long timeToFullSec,
+                long timeToEmptySec,
                 int temperatureTenthsC,
                 int chargerTempTenthsC,
                 long usbVoltageUv,
@@ -958,6 +1179,22 @@ public final class BatteryHardwareReader {
                 long chargeCurrentMaxUa,
                 @Nullable String chargeType,
                 @Nullable String powerSourceLabel,
+                int pdActive,
+                long pdVoltageMinUv,
+                long pdVoltageMaxUv,
+                long pdCurrentMaxUa,
+                @Nullable String typecMode,
+                int typecCcOrientation,
+                @Nullable String connectorHealth,
+                int moistureDetected,
+                int systemTempLevel,
+                int systemTempLevelMax,
+                @Nullable String dieHealth,
+                @Nullable String skinHealth,
+                int swJeitaEnabled,
+                int stepChargingEnabled,
+                int fastchargeMode,
+                long chargeTermCurrentUa,
                 int health,
                 @Nullable String rawHealthText,
                 int sohPercent,
@@ -965,6 +1202,9 @@ public final class BatteryHardwareReader {
                 long fullCapacityUah,
                 int cycleCount,
                 int resistanceMohm,
+                int esrNominalMohm,
+                int batteryAgeLevel,
+                int batteryAuthentic,
                 @Nullable String technology,
                 @Nullable String batteryModel) {
             this.status = status;
@@ -975,14 +1215,20 @@ public final class BatteryHardwareReader {
             this.bypassActive = bypassActive;
             this.inputSuspended = inputSuspended;
             this.level = level;
+            this.rawCapacityTenthsPct = rawCapacityTenthsPct;
             this.chargeCounterUah = chargeCounterUah;
             this.voltageUv = voltageUv;
+            this.voltageAvgUv = voltageAvgUv;
+            this.voltageVphUv = voltageVphUv;
             this.voltageOcvUv = voltageOcvUv;
             this.voltageMinUv = voltageMinUv;
             this.voltageMaxUv = voltageMaxUv;
             this.currentNowUa = currentNowUa;
             this.currentAvgUa = currentAvgUa;
             this.batteryPowerUw = batteryPowerUw;
+            this.systemPowerDrawUw = systemPowerDrawUw;
+            this.timeToFullSec = timeToFullSec;
+            this.timeToEmptySec = timeToEmptySec;
             this.temperatureTenthsC = temperatureTenthsC;
             this.chargerTempTenthsC = chargerTempTenthsC;
             this.usbVoltageUv = usbVoltageUv;
@@ -993,6 +1239,22 @@ public final class BatteryHardwareReader {
             this.chargeCurrentMaxUa = chargeCurrentMaxUa;
             this.chargeType = chargeType;
             this.powerSourceLabel = powerSourceLabel;
+            this.pdActive = pdActive;
+            this.pdVoltageMinUv = pdVoltageMinUv;
+            this.pdVoltageMaxUv = pdVoltageMaxUv;
+            this.pdCurrentMaxUa = pdCurrentMaxUa;
+            this.typecMode = typecMode;
+            this.typecCcOrientation = typecCcOrientation;
+            this.connectorHealth = connectorHealth;
+            this.moistureDetected = moistureDetected;
+            this.systemTempLevel = systemTempLevel;
+            this.systemTempLevelMax = systemTempLevelMax;
+            this.dieHealth = dieHealth;
+            this.skinHealth = skinHealth;
+            this.swJeitaEnabled = swJeitaEnabled;
+            this.stepChargingEnabled = stepChargingEnabled;
+            this.fastchargeMode = fastchargeMode;
+            this.chargeTermCurrentUa = chargeTermCurrentUa;
             this.health = health;
             this.rawHealthText = rawHealthText;
             this.sohPercent = sohPercent;
@@ -1000,6 +1262,9 @@ public final class BatteryHardwareReader {
             this.fullCapacityUah = fullCapacityUah;
             this.cycleCount = cycleCount;
             this.resistanceMohm = resistanceMohm;
+            this.esrNominalMohm = esrNominalMohm;
+            this.batteryAgeLevel = batteryAgeLevel;
+            this.batteryAuthentic = batteryAuthentic;
             this.technology = technology;
             this.batteryModel = batteryModel;
         }

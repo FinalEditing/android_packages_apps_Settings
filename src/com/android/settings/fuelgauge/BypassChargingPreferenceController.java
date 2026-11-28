@@ -25,6 +25,7 @@ import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -47,6 +48,8 @@ import lineageos.providers.LineageSettings;
  */
 public class BypassChargingPreferenceController extends TogglePreferenceController
         implements LifecycleObserver, OnStart, OnStop {
+
+    public static final String BYPASS_CHARGING_ACTIVE_SETTING = "lineage_bypass_charging_active";
 
     private HealthInterface mHealthInterface;
     private Preference mPreference;
@@ -124,6 +127,9 @@ public class BypassChargingPreferenceController extends TogglePreferenceControll
                     ? R.string.bypass_charging_summary_active
                     : R.string.bypass_charging_summary_enabled_unplugged);
         }
+        if (isPowerConnected() && isServiceBypassActive()) {
+            return mContext.getString(R.string.bypass_charging_summary_active_external);
+        }
         return mContext.getString(R.string.bypass_charging_summary);
     }
 
@@ -135,6 +141,10 @@ public class BypassChargingPreferenceController extends TogglePreferenceControll
         mContext.getContentResolver().registerContentObserver(
                 LineageSettings.System.getUriFor(
                         LineageSettings.System.CHARGING_CONTROL_BYPASS_ENABLED),
+                false,
+                mObserver);
+        mContext.getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(BYPASS_CHARGING_ACTIVE_SETTING),
                 false,
                 mObserver);
         final IntentFilter filter = new IntentFilter();
@@ -164,6 +174,11 @@ public class BypassChargingPreferenceController extends TogglePreferenceControll
     @Override
     public int getSliceHighlightMenuRes() {
         return R.string.menu_key_battery;
+    }
+
+    private boolean isServiceBypassActive() {
+        return Settings.Global.getInt(
+                mContext.getContentResolver(), BYPASS_CHARGING_ACTIVE_SETTING, 0) != 0;
     }
 
     private boolean isPowerConnected() {

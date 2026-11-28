@@ -273,7 +273,21 @@
 
     <string name="battery_info_level_title">Battery level &amp; charge</string>
     <string name="battery_info_level_with_charge_summary">%1$d%% (%2$,d mAh)</string>
+    <string name="battery_info_level_with_raw_and_charge_summary">%1$d%% (%2$s raw • %3$,d mAh)</string>
+    <string name="battery_info_level_with_raw_summary">%1$d%% (%2$s raw)</string>
     <string name="battery_info_level_only_summary">%1$d%%</string>
+    <string name="battery_voltage_with_avg_summary">%1$s (%2$s • Avg %3$s)</string>
+    <string name="battery_info_voltage_vph_title">System power rail (VPH_PWR)</string>
+    <string name="battery_info_vph_bypass_summary">%1$s (Direct from charger)</string>
+    <string name="battery_info_system_load_title">Direct system power</string>
+    <string name="battery_info_system_load_bypass_summary">%1$s (Direct bypass load)</string>
+    <string name="battery_info_system_load_charging_summary">%1$s (System &amp; conversion)</string>
+    <string name="battery_info_time_remaining_title">Hardware BMS estimate</string>
+    <string name="battery_info_eta_full_summary">Full in %1$s</string>
+    <string name="battery_info_eta_empty_summary">Empty in %1$s</string>
+    <string name="battery_info_duration_days_hours">%1$d d %2$d h</string>
+    <string name="battery_info_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="battery_info_duration_minutes">%1$d min</string>
 
     <string name="battery_info_current_now_title">Live current</string>
     <string name="battery_info_current_avg_title">Average current</string>
@@ -314,7 +328,32 @@
     <string name="battery_info_charger_temp_title">Charger IC temperature</string>
 
     <string name="battery_info_resistance_title">Internal resistance (ESR)</string>
+    <string name="battery_info_resistance_with_nominal_summary">%1$d mΩ (Nominal %2$d mΩ)</string>
     <string name="battery_info_voltage_ocv_title">Open-circuit voltage (OCV)</string>
+    <string name="battery_info_pd_contract_title">USB-PD negotiation</string>
+    <string name="battery_info_pd_max_watts_suffix"> (Max %1$s)</string>
+    <string name="battery_info_typec_port_title">USB Type-C port</string>
+    <string name="battery_info_typec_unattached">Unattached</string>
+    <string name="battery_info_moisture_detected">Moisture detected</string>
+    <string name="battery_info_moisture_dry">Dry</string>
+    <string name="battery_info_thermal_state_title">Thermal throttling &amp; IC health</string>
+    <string name="battery_info_thermal_level_none">Level %1$d/%2$d (No throttling)</string>
+    <string name="battery_info_thermal_level_throttled">Level %1$d/%2$d (Throttled)</string>
+    <string name="battery_info_thermal_level_simple">Level %1$d</string>
+    <string name="battery_info_die_health_part">Die: %1$s</string>
+    <string name="battery_info_skin_health_part">Skin: %1$s</string>
+    <string name="battery_info_charging_protection_title">Charging protections</string>
+    <string name="battery_info_protection_jeita_on">JEITA: Active</string>
+    <string name="battery_info_protection_jeita_off">JEITA: Off</string>
+    <string name="battery_info_protection_step_on">Step charge: On</string>
+    <string name="battery_info_protection_step_off">Step charge: Off</string>
+    <string name="battery_info_protection_ffc_on">Fastcharge: On</string>
+    <string name="battery_info_protection_ffc_off">Fastcharge: Off</string>
+    <string name="battery_info_protection_term_current">Term: %1$d mA</string>
+    <string name="battery_info_authenticity_title">Battery verification &amp; aging</string>
+    <string name="battery_info_authentic_verified">Authentic</string>
+    <string name="battery_info_authentic_unverified">Unverified</string>
+    <string name="battery_info_age_level_part">Age level %1$d</string>
     <string name="battery_info_model_title">Battery model &amp; profile</string>
     <string name="battery_info_voltage_range_title">Operating voltage range</string>
     <string name="battery_info_live_footer">Live hardware telemetry updates every second directly from the power supply and fuel gauge drivers. Cycle count reflects the total number of full charge cycles completed.</string>
@@ -323,6 +362,10 @@
     <string name="bypass_charging_title">Bypass charging</string>
     <string name="bypass_charging_summary">Power the device directly from the charger without charging the battery to reduce heat and wear</string>
     <string name="bypass_charging_summary_active">Active — powering device directly from charger without charging the battery</string>
+    <string name="bypass_charging_summary_active_external">Active via Charging Control or GameSpace — powering device directly from charger</string>
     <string name="bypass_charging_summary_enabled_unplugged">Enabled — will power device directly from charger when plugged in</string>
+    <string name="battery_header_bypass_charging_active">Bypass charging active — powered directly from charger</string>
+    <string name="battery_header_bypass_charging_summary">%1$s — Bypass charging active</string>
     <string name="keywords_bypass_charging">bypass charging, direct power, pass through, battery, charger</string>
+
 </resources>

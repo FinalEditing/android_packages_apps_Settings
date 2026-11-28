@@ -64,10 +64,31 @@
             settings:enableCopying="true"/>
 
         <Preference
+            android:key="battery_info_system_load"
+            android:title="@string/battery_info_system_load_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatterySystemLoadPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_time_remaining"
+            android:title="@string/battery_info_time_remaining_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTimeRemainingPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
             android:key="battery_info_voltage"
             android:title="@string/battery_voltage"
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryVoltagePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_voltage_vph"
+            android:title="@string/battery_info_voltage_vph_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryVphVoltagePreferenceController"
             settings:enableCopying="true"/>
 
         <Preference
@@ -83,11 +104,26 @@
         android:key="battery_info_category_charging"
         android:title="@string/battery_info_category_charging">
 
+        <SwitchPreferenceCompat
+            android:key="battery_info_bypass_toggle"
+            android:icon="@drawable/ic_battery_status_protected_24dp"
+            android:title="@string/bypass_charging_title"
+            android:summary="@string/bypass_charging_summary"
+            settings:controller="com.android.settings.fuelgauge.BypassChargingPreferenceController"
+            settings:searchable="false"/>
+
         <Preference
             android:key="battery_info_power_source"
             android:title="@string/battery_info_power_source_title"
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryPowerSourcePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_pd_contract"
+            android:title="@string/battery_info_pd_contract_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryPdContractPreferenceController"
             settings:enableCopying="true"/>
 
         <Preference
@@ -138,6 +174,27 @@
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryChargerTempPreferenceController"
             settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_thermal_state"
+            android:title="@string/battery_info_thermal_state_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryThermalStatePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_charging_protection"
+            android:title="@string/battery_info_charging_protection_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryChargingProtectionPreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_typec_port"
+            android:title="@string/battery_info_typec_port_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryTypecPortPreferenceController"
+            settings:enableCopying="true"/>
     </PreferenceCategory>
 
     <!-- Section 3: Battery Health & Capacity -->
@@ -185,6 +242,13 @@
             android:title="@string/battery_info_voltage_ocv_title"
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryOcvVoltagePreferenceController"
+            settings:enableCopying="true"/>
+
+        <Preference
+            android:key="battery_info_authenticity"
+            android:title="@string/battery_info_authenticity_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryAuthenticityPreferenceController"
             settings:enableCopying="true"/>
     </PreferenceCategory>
 

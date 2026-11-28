@@ -22,20 +22,27 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.ContentObserver;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
+import com.android.settings.fuelgauge.BypassChargingPreferenceController;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.FooterPreference;
+
+import lineageos.providers.LineageSettings;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -61,6 +68,16 @@ public class BatteryInfoFragment extends DashboardFragment {
     private FooterPreference mFooterPreference;
     private boolean mIsPolling;
     private boolean mReceiverRegistered;
+    private boolean mObserverRegistered;
+
+    private final ContentObserver mBypassObserver = new ContentObserver(mMainHandler) {
+        @Override
+        public void onChange(boolean selfChange, @Nullable Uri uri) {
+            if (mIsPolling) {
+                requestTelemetryRefresh();
+            }
+        }
+    };
 
     private final Runnable mRefreshTicker = new Runnable() {
         @Override
@@ -147,6 +164,23 @@ public class BatteryInfoFragment extends DashboardFragment {
             context.registerReceiver(mBatteryChangeReceiver, filter, Context.RECEIVER_EXPORTED);
             mReceiverRegistered = true;
         }
+        if (!mObserverRegistered) {
+            try {
+                context.getContentResolver().registerContentObserver(
+                        LineageSettings.System.getUriFor(
+                                LineageSettings.System.CHARGING_CONTROL_BYPASS_ENABLED),
+                        false,
+                        mBypassObserver);
+                context.getContentResolver().registerContentObserver(
+                        Settings.Global.getUriFor(
+                                BypassChargingPreferenceController.BYPASS_CHARGING_ACTIVE_SETTING),
+                        false,
+                        mBypassObserver);
+                mObserverRegistered = true;
+            } catch (Exception ignored) {
+                // Ignore if ContentResolver unavailable
+            }
+        }
         mMainHandler.removeCallbacks(mRefreshTicker);
         mMainHandler.post(mRefreshTicker);
     }
@@ -162,6 +196,14 @@ public class BatteryInfoFragment extends DashboardFragment {
                 // Already unregistered
             }
             mReceiverRegistered = false;
+        }
+        if (mObserverRegistered && context != null) {
+            try {
+                context.getContentResolver().unregisterContentObserver(mBypassObserver);
+            } catch (Exception ignored) {
+                // Already unregistered
+            }
+            mObserverRegistered = false;
         }
     }
 

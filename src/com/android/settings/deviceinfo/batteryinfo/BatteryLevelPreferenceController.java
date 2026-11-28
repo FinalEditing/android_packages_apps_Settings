@@ -24,7 +24,9 @@ import androidx.annotation.Nullable;
 import com.android.settings.R;
 import com.android.settings.deviceinfo.batteryinfo.BatteryHardwareReader.BatteryTelemetrySnapshot;
 
-/** Displays live battery percentage and remaining hardware charge counter in mAh. */
+import java.util.Locale;
+
+/** Displays live battery percentage, decimal raw SOC, and remaining hardware charge counter. */
 public class BatteryLevelPreferenceController extends BaseBatteryTelemetryController {
 
     public BatteryLevelPreferenceController(Context context, String preferenceKey) {
@@ -37,10 +39,26 @@ public class BatteryLevelPreferenceController extends BaseBatteryTelemetryContro
         if (snapshot.level < 0) {
             return null;
         }
-        if (snapshot.chargeCounterUah > 0) {
+        final boolean hasRaw = snapshot.rawCapacityTenthsPct > 0;
+        final boolean hasCharge = snapshot.chargeCounterUah > 0;
+        if (hasRaw && hasCharge) {
+            final String rawPct = String.format(
+                    Locale.getDefault(), "%.1f%%", snapshot.rawCapacityTenthsPct / 10.0);
+            final int remainingMah = (int) Math.round(snapshot.chargeCounterUah / 1_000.0);
+            return mContext.getString(
+                    R.string.battery_info_level_with_raw_and_charge_summary,
+                    snapshot.level, rawPct, remainingMah);
+        }
+        if (hasCharge) {
             final int remainingMah = (int) Math.round(snapshot.chargeCounterUah / 1_000.0);
             return mContext.getString(
                     R.string.battery_info_level_with_charge_summary, snapshot.level, remainingMah);
+        }
+        if (hasRaw) {
+            final String rawPct = String.format(
+                    Locale.getDefault(), "%.1f%%", snapshot.rawCapacityTenthsPct / 10.0);
+            return mContext.getString(
+                    R.string.battery_info_level_with_raw_summary, snapshot.level, rawPct);
         }
         return mContext.getString(R.string.battery_info_level_only_summary, snapshot.level);
     }
