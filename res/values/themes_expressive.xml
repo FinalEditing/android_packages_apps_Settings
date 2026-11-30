@@ -71,7 +71,11 @@
         <item name="notification_importance_button_border_color_selected">@color/materialColorOnSecondaryContainer</item>
         <item name="notification_importance_button_foreground_color_selected">@color/materialColorOnSecondaryContainer</item>
 
-        <!-- For AppCompat widgets, e.g. TextInputLayout -->
+        <!-- For AppBarLayout, MaterialCardView, and AppCompat widgets -->
+        <item name="colorPrimary">?android:attr/colorPrimary</item>
+        <item name="colorPrimaryDark">?android:attr/colorPrimaryDark</item>
+        <item name="colorPrimaryVariant">@color/settingslib_materialColorPrimaryContainer</item>
+        <item name="colorOnSurface">@color/settingslib_materialColorOnSurface</item>
         <item name="colorAccent">?android:attr/colorAccent</item>
     </style>
 
