@@ -89,6 +89,7 @@ android_library {
         "androidx.datastore_datastore-core",
         "androidx.datastore_datastore-preferences",
         "androidx.datastore_datastore-preferences-core",
+        "brotli-java",
         "gson",
         "kotlinx_serialization_core",
         "kotlinx_serialization_json",
