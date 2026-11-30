@@ -92,6 +92,7 @@ android_library {
         "androidx.slice_slice-core",
         "androidx.slice_slice-view",
         "androidx.window_window-java",
+        "brotli-java",
         "gson",
         "guava",
 
