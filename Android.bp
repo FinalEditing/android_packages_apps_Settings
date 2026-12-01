@@ -79,8 +79,6 @@ android_library {
         "Personalizations/res",
     ],
 
-    asset_dirs: ["Personalizations/assets"],
-
     optional_uses_libs: ["com.android.extensions.appfunctions"],
 
     static_libs: [
@@ -254,9 +252,6 @@ android_app {
     jni_libs: [
         "libtensorflowlite_jni",
         "libtensorflowlite_gpu_jni",
-    ],
-    aaptflags: [
-        "-0 .tflite",
     ],
 }
 

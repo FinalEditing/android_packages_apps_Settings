@@ -21,6 +21,10 @@
         android:name="com.google.android.settings.biometrics.face.POSTURE_GUIDANCE"
         android:protectionLevel="privileged|signature"/>
 
+    <permission
+        android:name="com.android.settings.permission.EXTRACT_WALLPAPER_SUBJECT"
+        android:protectionLevel="signature"/>
+
     <uses-permission android:name="android.permission.LOCK_APPS" />
     <uses-permission android:name="android.permission.TEST_LOCK_APPS" />
     <uses-permission android:name="android.permission.REQUEST_NETWORK_SCORES" />
@@ -5520,8 +5524,8 @@
 
         <service
             android:name="com.android.settings.utils.WallpaperSubjectExtractorService"
-            android:exported="false"
-            android:permission="android.permission.MANAGE_USERS" />
+            android:exported="true"
+            android:permission="com.android.settings.permission.EXTRACT_WALLPAPER_SUBJECT" />
 
         <activity
             android:name=".HelpTrampoline"
